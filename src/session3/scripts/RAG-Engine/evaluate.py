@@ -1,94 +1,50 @@
 """
-Evaluation of Speculative RAG against a plain-RAG baseline.
-One run produces eval_results.json, eval_report.md, eval_trace.md and
-eval_retrieval_trace.md.
+Unified Evaluation & Experiment Runner for Speculative RAG vs Plain RAG.
 
-For every question in the ground-truth file the script:
-  1. retrieves the top-k chunks and runs K-Means clustering,
-  2. builds overlapping subsets from the K-Means clusters,
-  3. writes one draft per subset with the OpenRouter drafting model and lets the
-     OpenRouter verifier score the drafts (a second call breaks a tie for the top
-     score),
-  4. runs a plain-RAG baseline once, using all retrieved chunks in one prompt.
+Merges:
+  1. answer_matching.py  (strict/lenient phrase matching, token P/R/F1, Wilson CI)
+  2. eval_2.py           (experimental evaluation writing to JSON-experiment-results/run_<timestamp>/)
+  3. evaluate.py         (standard evaluation writing to JSON-evaluation-results/ with full traces)
 
-Metrics
-  Final accuracy ........ final answer matches every required concept group
-  Oracle accuracy ....... at least one of the drafts is correct
-  Subset hit ............ at least one subset kept an answer-bearing chunk
-  Concept recall ........ average share of required concept groups found in the
-                          final answer (partial credit)
-  Best-subset coverage .. share of concept groups present in the best subset
-  Distinct chunks used .. how many different chunks the subsets cover
-  Subset overlap ........ mean pairwise Jaccard overlap between subsets
-  Avg seconds ........... subset construction + drafts + verification
-Plus accuracy by difficulty and a paired comparison (wins / losses / ties and an
-exact sign test) against Plain RAG.
-
-Retrieval metrics (no LLM, no gold-chunk labels; relevance comes from required_concepts,
-or from ground_truth when a question has no required_concepts):
-  Hit@n ................. one of the top-n chunks holds ALL required concept groups
-  Concept hit@n ......... the top-n chunks TOGETHER cover all concept groups
-  Concept recall@n ...... share of concept groups covered by the union of the top-n chunks
-  Precision@n ........... share of the top-n chunks that contain at least one concept group
-  nDCG@n ................ ranking quality inside the retrieved set (gain = share of groups
-                          a chunk holds); 1.0 = the most useful chunks are ranked first
-  MRR ................... mean 1 / rank of the first chunk that holds ALL concept groups
-  Rank to full coverage . how deep you must read to have every concept group
-
-Outputs (in JSON-evaluation-results/)
-  eval_results.json ... every answer, score and subset position
-  eval_report.md ...... the readable comparison tables
-  eval_trace.md ....... step-by-step trace with the FULL text of every chunk:
-                        retrieved chunks, clusters, subsets, drafts, final answers.
-                        APPENDED to on every run (a "Run started" header separates
-                        runs); an existing file is never truncated or overwritten.
-  eval_retrieval_trace.md  retrieval evaluation only, also appended to run after run:
-                        per question the concept groups each retrieved chunk holds,
-                        hit/recall/precision/nDCG per cutoff, and a final summary. The
-                        same text is written as INFO to the app log and to
-                        `docker compose logs` (see TRACE_RETRIEVAL_EVAL below).
-  (eval_results.json and eval_report.md are regenerated on every run.)
-
-Usage
-  python evaluate.py                   # full evaluation
-  python evaluate.py --subsets-only    # no LLM calls: inspect clusters/subsets
-  python evaluate.py --ground-truth PATH  # use another ground-truth json (default: the
-                                       # file in JSON-Test-cases/, ALL its questions)
-  python evaluate.py --k 8             # fewer chunks
-  python evaluate.py --ids E01 H02     # only some questions
-  python evaluate.py --levels hard     # only some levels
-  python evaluate.py --limit 3         # first N selected questions
-  python evaluate.py --quiet           # no step-by-step trace in the terminal
-  python evaluate.py --chunk-chars 300 # clip chunks in the terminal (default: show
-                                       # everything; eval_trace.md is always full)
-
-Environment
-  TRACE_RETRIEVAL_EVAL=0   switch off eval_retrieval_trace.md and the retrieval log records
-  MIRROR_TO_DOCKER_LOGS=0  do not copy the retrieval log records to the container's own
-                           log (only matters for `docker compose exec ... evaluate.py`)
+Modes
+  * Default (standard mode): runs the exact logic of `evaluate.py`, writing to
+    `JSON-evaluation-results/` (`eval_results.json`, `eval_report.md`, `eval_trace.md`,
+    `eval_retrieval_trace.md`).
+  * `--experiment` (or any experiment-only flag: `--out-dir`, `--subsets`, `--data-types`,
+    `--categories`, `--retrieval-only`, `--skip-index`): runs the exact logic of
+    `eval_2.py` using the integrated `answer_matching` helpers, writing to
+    `JSON-experiment-results/run_<timestamp>/` (`report.md`, `results.json`,
+    `per_question.csv`, `ground_truth_used.json`).
 """
 import argparse
+import csv
 import json
 import logging
 import os
 import re
 import sys
 import time
-from math import comb
-from pathlib import Path
+import unicodedata
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
+from math import comb, sqrt
+from pathlib import Path
 
 import numpy as np
 
 HERE = Path(__file__).resolve()
-SESSION_DIR = HERE.parents[2]  # keep the same project layout as the original evaluator
-SRC_DIR = HERE.parents[3]
+SESSION_DIR = HERE.parents[2] if len(HERE.parents) > 2 else HERE.parent
+SRC_DIR = HERE.parents[3] if len(HERE.parents) > 3 else HERE.parent
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
+if str(HERE.parent) not in sys.path:
+    sys.path.insert(0, str(HERE.parent))
 
-from logging_config import setup_logging  # noqa: E402
-setup_logging(SESSION_DIR)
-logger = logging.getLogger("evaluate")
+try:
+    from logging_config import setup_logging  # noqa: E402
+except ImportError:
+    setup_logging = None
 
 from Speculative_RAG import (  # noqa: E402
     build_index,
@@ -110,10 +66,690 @@ from Speculative_RAG import (  # noqa: E402
     VERIFY_MODEL,
 )
 
+
+# =========================================================================== #
+# SECTION 1: answer_matching.py (unchanged logic, exposed as `am` & top-level)
+# =========================================================================== #
+_AM_ARABIC_MARKS = re.compile(r"[\u064b-\u065f\u0670\u06d6-\u06ed\u0640]")   # diacritics + tatweel
+_AM_ARABIC_FOLD = str.maketrans({
+    "\u0623": "\u0627", "\u0625": "\u0627", "\u0622": "\u0627", "\u0671": "\u0627",  # alef forms -> alef
+    "\u0649": "\u064a",                                                              # alef maqsura -> ya
+    "\u0629": "\u0647",                                                              # ta marbuta -> ha
+    **{chr(0x0660 + i): str(i) for i in range(10)},                                  # Arabic-Indic digits
+    **{chr(0x06F0 + i): str(i) for i in range(10)},                                  # Persian digits
+})
+_AM_THOUSANDS = re.compile(r"(?<=\d)[,\u060c\u066c](?=\d{3}(?!\d))")   # 1,388  1،388  1٬388
+_AM_DECIMAL = re.compile(r"(?<=\d)[.,\u066b](?=\d)")                    # 56.2   56,2   56٫2
+_AM_NON_WORD = re.compile(r"[^\w\u0600-\u06ff]+", re.UNICODE)
+_AM_HAS_ARABIC = re.compile(r"[\u0600-\u06ff]")
+
+
+def norm(text):
+    """Normalise text for matching (see module docstring)."""
+    text = unicodedata.normalize("NFKC", str(text)).casefold()
+    text = _AM_ARABIC_MARKS.sub("", text).translate(_AM_ARABIC_FOLD)
+    text = _AM_THOUSANDS.sub("", text)
+    text = _AM_DECIMAL.sub("_", text)          # "_" is a word character, so 56.2 stays one token
+    return _AM_NON_WORD.sub(" ", text).strip()
+
+
+@lru_cache(maxsize=4096)
+def _phrase_regex(phrase):
+    needle = norm(phrase)
+    if not needle:
+        return None
+    if _AM_HAS_ARABIC.search(needle):
+        return re.compile(re.escape(needle))
+    # whole word/number: not glued to Latin letters, digits or "_" (Arabic letters may touch,
+    # because Arabic attaches prefixes and suffixes: "و1388", "1388م")
+    edge = r"[^\W\u0600-\u06ff]"
+    return re.compile(rf"(?<!{edge})" + re.escape(needle) + rf"(?!{edge})")
+
+
+def phrase_in(norm_text, phrase):
+    """True if `phrase` occurs in already-normalised text."""
+    rx = _phrase_regex(phrase)
+    return bool(rx and rx.search(norm_text))
+
+
+def match_group(text, alternatives, strict=False, normalized=False):
+    """Return the first accepted phrasing found in text, or None.
+    strict=True looks for the canonical (first) phrasing only."""
+    norm_text = text if normalized else norm(text)
+    for phrase in (alternatives[:1] if strict else alternatives):
+        if phrase_in(norm_text, phrase):
+            return phrase
+    return None
+
+
+def am_groups_found(text, groups, strict=False):
+    """One bool per concept group (from answer_matching.py)."""
+    norm_text = norm(text)
+    return [match_group(norm_text, g, strict, normalized=True) is not None for g in groups]
+
+
+def matched_phrases(text, groups, strict=False):
+    """The phrasing that matched in each group (None where the group is missing)."""
+    norm_text = norm(text)
+    return [match_group(norm_text, g, strict, normalized=True) for g in groups]
+
+
+def is_correct(text, groups, strict=False):
+    return all(am_groups_found(text, groups, strict))
+
+
+def concept_recall(text, groups, strict=False):
+    found = am_groups_found(text, groups, strict)
+    return sum(found) / len(found) if found else 0.0
+
+
+def token_prf(answer, references):
+    """SQuAD-style bag-of-words precision / recall / F1 of `answer` against the best-scoring
+    reference phrase. Verbose answers lower precision: compare systems with each other."""
+    pred = norm(answer).split()
+    best = (0.0, 0.0, 0.0)
+    for reference in references:
+        ref = norm(reference).split()
+        overlap = sum((Counter(pred) & Counter(ref)).values())
+        if not pred or not ref or overlap == 0:
+            continue
+        p, r = overlap / len(pred), overlap / len(ref)
+        f1 = 2 * p * r / (p + r)
+        if f1 > best[2]:
+            best = (p, r, f1)
+    return best
+
+
+def wilson(successes, n, z=1.96):
+    """95% Wilson score interval for a proportion -> (low, high). Sensible for small n."""
+    if n == 0:
+        return 0.0, 0.0
+    p = successes / n
+    denom = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+class _AnswerMatchingNamespace:
+    norm = staticmethod(norm)
+    phrase_in = staticmethod(phrase_in)
+    match_group = staticmethod(match_group)
+    groups_found = staticmethod(am_groups_found)
+    matched_phrases = staticmethod(matched_phrases)
+    is_correct = staticmethod(is_correct)
+    concept_recall = staticmethod(concept_recall)
+    token_prf = staticmethod(token_prf)
+    wilson = staticmethod(wilson)
+
+
+am = _AnswerMatchingNamespace()
+
+
+# =========================================================================== #
+# SECTION 2: eval_2.py (Experimental Evaluation logic, completely unchanged)
+# =========================================================================== #
+exp_logger = logging.getLogger("experiment")
+
+DEFAULT_GT = SESSION_DIR / "JSON-Test-cases" / "experiment_ground_truth.json"
+DEFAULT_OUT_ROOT = SESSION_DIR / "JSON-experiment-results"
+VERIFIER_DOWN_MARKERS = ("verifier quota is exhausted", "resource_exhausted", "verifier model")
+SYSTEMS = (("speculative_rag", "Speculative RAG"), ("baseline", "Plain RAG"))
+ZERO_SCORES = {"correct_strict": False, "correct_lenient": False, "concept_recall": 0.0,
+               "matched_phrases": [], "token_precision": None, "token_recall": None, "token_f1": None}
+
+
+def exp_concept_groups(item):
+    """required_concepts, or the ground_truth phrase(s) as a single group."""
+    groups = item.get("required_concepts")
+    if groups:
+        return groups
+    truth = item["ground_truth"]
+    return [[truth] if isinstance(truth, str) else list(truth)]
+
+
+def exp_evidence_groups(item):
+    return item.get("evidence_concepts") or exp_concept_groups(item)
+
+
+def exp_source_key(name):
+    return re.sub(r"[^a-z0-9]", "", str(name).lower())
+
+
+def exp_indexed_names():
+    docs = list_documents()
+    names = []
+    for entry in docs:
+        names.append(entry if isinstance(entry, str) else (entry.get("source") or entry.get("name")))
+    return [n for n in names if n]
+
+
+def exp_resolve_sources(items, names):
+    """'xquad.en.json' and 'xquad_en.json' are the same document: match ignoring . _ - and case."""
+    by_key = {exp_source_key(n): n for n in names}
+    mapping, missing = {}, set()
+    for item in items:
+        src = item.get("source")
+        if not src or src in mapping:
+            continue
+        if src in names:
+            mapping[src] = src
+        elif exp_source_key(src) in by_key:
+            mapping[src] = by_key[exp_source_key(src)]
+        else:
+            missing.add(src)
+    if missing:
+        raise SystemExit(
+            f"These sources are not indexed: {sorted(missing)}\n"
+            f"Indexed documents: {sorted(names)}\n"
+            "Put the files in the project's pdfs folder and run again (or drop --skip-index)."
+        )
+    return mapping
+
+
+def exp_score_answer(answer, groups):
+    scores = {
+        "correct_strict": am.is_correct(answer, groups, strict=True),
+        "correct_lenient": am.is_correct(answer, groups),
+        "concept_recall": am.concept_recall(answer, groups),
+        "matched_phrases": am.matched_phrases(answer, groups),
+        "token_precision": None, "token_recall": None, "token_f1": None,
+    }
+    if len(groups) == 1:        # token P/R/F1 are only defined for single-fact questions
+        p, r, f1 = am.token_prf(answer, groups[0])
+        scores.update(token_precision=p, token_recall=r, token_f1=f1)
+    return scores
+
+
+def exp_retrieval_cutoffs(n_docs):
+    return sorted({c for c in (1, 3, 5, 10) if c < n_docs} | {n_docs})
+
+
+def exp_retrieval_scores(docs, groups, cutoffs):
+    """Retrieval quality of the ranked chunk list; relevance comes from evidence_concepts."""
+    n_groups = len(groups)
+    per_chunk = [am.groups_found(doc, groups) for doc in docs]
+    full_rank = next((r for r, found in enumerate(per_chunk, start=1) if all(found)), None)
+    gains = [sum(found) / n_groups for found in per_chunk]
+    ideal = sorted(gains, reverse=True)
+
+    def dcg(values):
+        return sum(g / np.log2(i + 2) for i, g in enumerate(values))
+
+    at_k = {}
+    for c in cutoffs:
+        top = per_chunk[:c]
+        covered = [any(found[g] for found in top) for g in range(n_groups)]
+        best = dcg(ideal[:c])
+        at_k[str(c)] = {
+            "hit": any(all(found) for found in top),
+            "concept_hit": all(covered),
+            "recall": sum(covered) / n_groups,
+            "precision_strict": sum(all(found) for found in top) / len(top) if top else 0.0,
+            "precision_any": sum(any(found) for found in top) / len(top) if top else 0.0,
+            "ndcg": dcg(gains[:c]) / best if best > 0 else 0.0,
+        }
+    return {
+        "n_chunks": len(docs),
+        "first_answer_bearing_rank": full_rank,
+        "reciprocal_rank": 1.0 / full_rank if full_rank else 0.0,
+        "chunk_groups_found": [[g + 1 for g, hit in enumerate(found) if hit] for found in per_chunk],
+        "at_k": at_k,
+    }
+
+
+def exp_new_token_tracker(question):
+    tracker = {"question_tokens": count_question_tokens(question)}
+    for prefix in ("draft", "verifier"):
+        tracker.update({f"{prefix}_openrouter_input": 0, f"{prefix}_openrouter_output": 0,
+                        f"{prefix}_openrouter_cost": 0.0,
+                        f"{prefix}_openrouter_cost_provider_reported_calls": 0,
+                        f"{prefix}_openrouter_cost_estimated_calls": 0})
+    return tracker
+
+
+def exp_run_question(item, source, k, n_clusters, n_subsets, retrieval_only):
+    question = item["question"]
+    groups, ev_groups = exp_concept_groups(item), exp_evidence_groups(item)
+    base = {key: item.get(key) for key in (
+        "id", "question", "ground_truth", "level", "data_type", "category", "qa_id",
+        "question_language", "doc_language", "cross_language")}
+    base.update(source=source, canonical_groups=[g[0] for g in groups])
+
+    docs, metas, embeddings, distances = retrieve(question, k=k, return_distances=True, source=source)
+    if not docs:
+        return {**base, "status": "no_retrieval"}
+    rm = exp_retrieval_scores(docs, ev_groups, exp_retrieval_cutoffs(len(docs)))
+    row = {**base, "status": "ok", "retrieval": {
+        **rm, "retrieved": [
+            {"rank": i, "distance": float(distances[i - 1]) if distances is not None else None,
+             "holds_groups": rm["chunk_groups_found"][i - 1],
+             "snippet": " ".join(str(doc).split())[:220]}
+            for i, doc in enumerate(docs, start=1)]}}
+    if retrieval_only:
+        return row
+
+    tracker = exp_new_token_tracker(question)
+
+    # --- Speculative RAG ----------------------------------------------------- #
+    try:
+        started = time.perf_counter()
+        labels = cluster(embeddings, n_clusters=n_clusters)
+        subsets = build_subsets(docs, labels, n_subsets=n_subsets, distances=distances, embeddings=embeddings)
+        drafts = run_drafts(question, subsets, tracker)
+        if all(d.get("failed") for d in drafts):
+            raise RuntimeError("All drafts failed (drafting model timed out or returned empty replies)")
+        scores, best, tie_reason, final = verify(question, drafts, subsets, token_tracker=tracker)
+        draft_scores = [exp_score_answer(d["answer"], groups) for d in drafts]
+        row["speculative_rag"] = {
+            "status": "ok", "answer": final, "scores": exp_score_answer(final, groups),
+            "draft_answers": [d["answer"] for d in drafts], "verifier_scores": scores,
+            "best_draft_index": best, "verifier_decision": tie_reason,
+            "oracle_lenient": any(s["correct_lenient"] for s in draft_scores),
+            "oracle_strict": any(s["correct_strict"] for s in draft_scores),
+            "seconds": time.perf_counter() - started,
+        }
+    except Exception as error:
+        if any(t in str(error).lower() for t in VERIFIER_DOWN_MARKERS):
+            raise
+        exp_logger.exception("Speculative RAG failed for %s", item.get("id"))
+        row["speculative_rag"] = {"status": "error", "error": f"{type(error).__name__}: {error}",
+                                  "answer": "", "scores": dict(ZERO_SCORES),
+                                  "oracle_lenient": False, "oracle_strict": False, "seconds": 0.0}
+
+    # --- Plain RAG baseline -------------------------------------------------- #
+    started = time.perf_counter()
+    try:
+        answer = draft(question, docs, draft_idx="baseline", token_tracker=tracker)["answer"]
+        row["baseline"] = {"status": "ok", "answer": answer, "scores": exp_score_answer(answer, groups),
+                           "seconds": time.perf_counter() - started}
+    except Exception as error:
+        if any(t in str(error).lower() for t in VERIFIER_DOWN_MARKERS):
+            raise
+        exp_logger.exception("Plain RAG failed for %s", item.get("id"))
+        row["baseline"] = {"status": "error", "error": f"{type(error).__name__}: {error}",
+                           "answer": "", "scores": dict(ZERO_SCORES), "seconds": 0.0}
+
+    row["llm_usage"] = {**tracker, "total_llm_cost_usd":
+                        tracker["draft_openrouter_cost"] + tracker["verifier_openrouter_cost"]}
+    return row
+
+
+def exp_mean(values):
+    values = [v for v in values if v is not None]
+    return float(np.mean(values)) if values else 0.0
+
+
+def pct(x):
+    return f"{x:.1%}"
+
+
+def pct_ci(successes, n):
+    if not n:
+        return "-"
+    lo, hi = am.wilson(successes, n)
+    return f"{successes / n:.1%} ({lo:.0%}-{hi:.0%})"
+
+
+def md_table(headers, rows):
+    lines = ["| " + " | ".join(headers) + " |", "|" + "|".join("---" for _ in headers) + "|"]
+    lines += ["| " + " | ".join(str(c) for c in row) + " |" for row in rows]
+    return "\n".join(lines)
+
+
+def sign_test_p(wins, losses):
+    n = wins + losses
+    if n == 0:
+        return 1.0
+    tail = sum(comb(n, i) for i in range(min(wins, losses) + 1)) / (2 ** n)
+    return min(1.0, 2 * tail)
+
+
+def exp_scores_of(row, key):
+    return (row.get(key) or {}).get("scores") or ZERO_SCORES
+
+
+def exp_at(row, cutoff):
+    """Retrieval metrics at a cutoff (a question with fewer chunks uses its largest cutoff)."""
+    table = row["retrieval"]["at_k"]
+    keys = sorted(int(c) for c in table)
+    usable = [c for c in keys if c <= cutoff]
+    return table[str(usable[-1] if usable else keys[0])]
+
+
+def exp_system_summary(rows, key):
+    sc = [exp_scores_of(r, key) for r in rows]
+    n = len(sc)
+    strict = sum(s["correct_strict"] for s in sc)
+    lenient = sum(s["correct_lenient"] for s in sc)
+    single = [s for s in sc if s.get("token_f1") is not None]
+    return {
+        "n": n, "strict": strict, "lenient": lenient,
+        "recall": exp_mean(s["concept_recall"] for s in sc),
+        "tok_p": exp_mean(s["token_precision"] for s in single), "tok_r": exp_mean(s["token_recall"] for s in single),
+        "tok_f1": exp_mean(s["token_f1"] for s in single), "n_single": len(single),
+        "seconds": exp_mean((r.get(key) or {}).get("seconds") for r in rows),
+        "errors": sum((r.get(key) or {}).get("status") == "error" for r in rows),
+    }
+
+
+def exp_retrieval_section(rows, top, heading="## Retrieval quality (no LLM involved)"):
+    out = ["", heading, ""]
+    if not rows:
+        return out + ["No retrieval metrics were recorded."]
+    cutoffs = sorted({int(c) for r in rows for c in r["retrieval"]["at_k"]})
+    table = [[f"top-{c}"] + [pct(exp_mean(exp_at(r, c)[m] for r in rows)) for m in
+                              ("hit", "concept_hit", "recall", "precision_strict", "precision_any", "ndcg")]
+             for c in cutoffs]
+    out.append(md_table(["Cutoff", "Hit@n", "Concept hit@n", "Concept recall@n",
+                         "Precision@n (strict)", "Precision@n (any group)", "nDCG@n"], table))
+    ranks = [r["retrieval"]["first_answer_bearing_rank"] for r in rows if r["retrieval"]["first_answer_bearing_rank"]]
+    out += ["", f"- **MRR**: **{exp_mean(r['retrieval']['reciprocal_rank'] for r in rows):.3f}**",
+            f"- Questions where one chunk holds all the evidence: **{len(ranks)}** of {len(rows)} "
+            f"(mean rank of that chunk {exp_mean(ranks):.2f}, median {float(np.median(ranks)) if ranks else 0:.0f})",
+            f"- Questions where no retrieved chunk holds all the evidence at top-{top}: "
+            f"**{sum(not exp_at(r, top)['hit'] for r in rows)}**"]
+
+    groups = []
+    for label, keyfn in (("Data type", lambda r: r.get("data_type")), ("Language pair", exp_language_pair),
+                         ("Category", lambda r: r.get("category"))):
+        values = sorted({keyfn(r) for r in rows if keyfn(r)})
+        if len(values) > 1:
+            for v in values:
+                g = [r for r in rows if keyfn(r) == v]
+                groups.append([label, f"{v} ({len(g)})", pct(exp_mean(exp_at(r, 5)["hit"] for r in g)),
+                               pct(exp_mean(exp_at(r, top)["hit"] for r in g)), pct(exp_mean(exp_at(r, top)["concept_hit"] for r in g)),
+                               pct(exp_mean(exp_at(r, 5)["precision_strict"] for r in g)),
+                               f"{exp_mean(r['retrieval']['reciprocal_rank'] for r in g):.3f}"])
+    if groups:
+        out += ["", "**Retrieval by group:**", "", md_table(
+            ["Split", "Group", "Hit@5", f"Hit@{top}", f"Concept hit@{top}", "Precision@5 (strict)", "MRR"], groups)]
+    return out
+
+
+def exp_language_pair(row):
+    ql, dl = row.get("question_language"), row.get("doc_language")
+    return f"{ql}->{dl}" if ql and dl else None
+
+
+def exp_breakdown_table(rows, label, keyfn, top):
+    values = sorted({keyfn(r) for r in rows if keyfn(r)})
+    table = []
+    for v in values:
+        g = [r for r in rows if keyfn(r) == v]
+        s, b = exp_system_summary(g, "speculative_rag"), exp_system_summary(g, "baseline")
+        table.append([f"{v}", len(g), pct(s["lenient"] / len(g)), pct(b["lenient"] / len(g)),
+                      pct(s["recall"]), pct(b["recall"]), pct(exp_mean(exp_at(r, top)["hit"] for r in g)),
+                      f"{exp_mean(r['retrieval']['reciprocal_rank'] for r in g):.3f}"])
+    return ["", f"**By {label}:**", "", md_table(
+        [label.title(), "N", "Spec. accuracy", "Plain accuracy", "Spec. concept recall",
+         "Plain concept recall", f"Retrieval hit@{top}", "MRR"], table)]
+
+
+def exp_build_report(meta, results):
+    ok = [r for r in results if r.get("status") == "ok"]
+    top = meta["k"]
+    out = ["# Experimental evaluation: Speculative RAG vs Plain RAG", "",
+           f"Run **{meta['run_id']}** | questions completed **{len(ok)}** of {meta['n_selected']} selected "
+           f"({meta['n_in_file']} in the ground-truth file) | retrieval k = {top} | clusters = {meta['clusters']} "
+           f"| subsets = {meta['subsets']}",
+           f"Drafting model `{meta['draft_model']}` (reasoning: {meta['draft_reasoning']}) | "
+           f"verifier `{meta['verify_model']}` | ground truth `{meta['ground_truth']}`"]
+    not_ok = [r for r in results if r.get("status") != "ok"]
+    if not_ok:
+        out.append(f"\n**{len(not_ok)} question(s) did not complete** (no chunks retrieved or an error): "
+                   + ", ".join(str(r.get("id")) for r in not_ok))
+    if not ok:
+        return "\n".join(out + ["", "No completed questions, so no metrics can be calculated."])
+
+    if meta["retrieval_only"]:
+        out += ["", "_Retrieval-only run: no answers were generated, so only retrieval metrics follow._"]
+        out += exp_retrieval_section(ok, top, "## 1. Retrieval quality (no LLM involved)")
+        out += exp_glossary()
+        return "\n".join(out)
+
+    s, b = exp_system_summary(ok, "speculative_rag"), exp_system_summary(ok, "baseline")
+    n = len(ok)
+    oracle = sum((r.get("speculative_rag") or {}).get("oracle_lenient", False) for r in ok)
+    head = []
+    for name, sm in (("Speculative RAG", s), ("Plain RAG (baseline)", b)):
+        head.append([name, pct_ci(sm["lenient"], n), pct(sm["strict"] / n), pct(sm["recall"]),
+                     pct(sm["tok_p"]), pct(sm["tok_r"]), pct(sm["tok_f1"]), f"{sm['seconds']:.1f}"])
+    out += ["", "## 1. Headline results", "",
+            md_table(["System", "Accuracy, lenient (95% CI)", "Accuracy, strict", "Concept recall",
+                      "Token precision", "Token recall", "Token F1", "Avg sec"], head), "",
+            f"Token precision / recall / F1 cover the {s['n_single']} single-fact questions. "
+            f"Speculative RAG oracle accuracy (at least one of its drafts correct, lenient): "
+            f"**{pct_ci(oracle, n)}**. Generation errors: Speculative {s['errors']}, Plain {b['errors']} "
+            f"(counted as wrong)."]
+
+    # -- phrase mismatch --------------------------------------------------------- #
+    out += ["", "## 2. How much did accepting alternative phrasings matter?", "",
+            "Strict accepts only the canonical phrasing; lenient accepts every phrasing listed in the "
+            "ground truth. The gap is the number of correct answers a single fixed phrase would have "
+            "marked wrong.", ""]
+    mm_rows = []
+    for key, name in SYSTEMS:
+        sm = exp_system_summary(ok, key)
+        gap = [r for r in ok if exp_scores_of(r, key)["correct_lenient"] and not exp_scores_of(r, key)["correct_strict"]]
+        shown = "; ".join(f"{r['id']}: " + " + ".join(str(p) for p in exp_scores_of(r, key)["matched_phrases"]
+                                                       if p is not None) for r in gap[:12])
+        mm_rows.append([name, pct(sm["strict"] / n), pct(sm["lenient"] / n), len(gap),
+                        shown + (" ..." if len(gap) > 12 else "")])
+    out.append(md_table(["System", "Strict", "Lenient", "Rescued by a variant", "Which variant matched"], mm_rows))
+
+    # -- breakdowns ---------------------------------------------------------------- #
+    out += ["", "## 3. Results by question type"]
+    out += exp_breakdown_table(ok, "data type", lambda r: r.get("data_type"), top)
+    out += exp_breakdown_table(ok, "language pair", exp_language_pair, top)
+    out += exp_breakdown_table(ok, "level", lambda r: r.get("level"), top)
+    out += exp_breakdown_table(ok, "category", lambda r: r.get("category"), top)
+
+    # -- head to head ---------------------------------------------------------------- #
+    wins = sum(exp_scores_of(r, "speculative_rag")["correct_lenient"] and not exp_scores_of(r, "baseline")["correct_lenient"] for r in ok)
+    losses = sum(exp_scores_of(r, "baseline")["correct_lenient"] and not exp_scores_of(r, "speculative_rag")["correct_lenient"] for r in ok)
+    out += ["", "## 4. Head-to-head (lenient accuracy)", "",
+            md_table(["Speculative better", "Plain RAG better", "Same outcome", "Exact sign test p"],
+                     [[wins, losses, n - wins - losses, f"{sign_test_p(wins, losses):.3f}"]]), "",
+            "With a small question set a gap of a few questions is usually not significant: look at the "
+            "p-value and the confidence intervals before drawing conclusions."]
+
+    out += exp_retrieval_section(ok, top, "## 5. Retrieval quality (no LLM involved)")
+
+    # -- usage ----------------------------------------------------------------------- #
+    usage = [r["llm_usage"] for r in ok if r.get("llm_usage")]
+    if usage:
+        out += ["", "## 6. LLM usage and cost", "",
+                f"- Drafting (`{meta['draft_model']}`): {sum(u['draft_openrouter_input'] for u in usage):,} input / "
+                f"{sum(u['draft_openrouter_output'] for u in usage):,} output tokens, "
+                f"${sum(u['draft_openrouter_cost'] for u in usage):.6f}",
+                f"- Verification (`{meta['verify_model']}`): {sum(u['verifier_openrouter_input'] for u in usage):,} input / "
+                f"{sum(u['verifier_openrouter_output'] for u in usage):,} output tokens, "
+                f"${sum(u['verifier_openrouter_cost'] for u in usage):.6f}",
+                f"- **Total LLM cost: ${sum(u['total_llm_cost_usd'] for u in usage):.6f}** over {len(usage)} questions "
+                "(embedding costs are not included)"]
+
+    # -- per question ---------------------------------------------------------------- #
+    def mark(row, key):
+        sc = exp_scores_of(row, key)
+        return "✓" if sc["correct_strict"] else ("✓*" if sc["correct_lenient"] else "✗")
+
+    out += ["", "## 7. Per-question results", "",
+            "✓ = correct with the canonical phrasing, ✓* = correct only through an alternative phrasing, ✗ = wrong.",
+            "", md_table(["ID", "Type", "Category", "Lang", "Speculative", "Plain", "1st relevant chunk", "Recall (spec.)"],
+                        [[r["id"], r.get("data_type", "")[:5], r.get("category", ""), exp_language_pair(r) or "",
+                          mark(r, "speculative_rag"), mark(r, "baseline"),
+                          f"#{r['retrieval']['first_answer_bearing_rank']}" if r["retrieval"]["first_answer_bearing_rank"] else "none",
+                          pct(exp_scores_of(r, "speculative_rag")["concept_recall"])] for r in ok])]
+
+    wrong = [r for r in ok if not (exp_scores_of(r, "speculative_rag")["correct_lenient"]
+                                   and exp_scores_of(r, "baseline")["correct_lenient"])]
+    if wrong:
+        out += ["", "## 8. Questions where a system was wrong", ""]
+        for r in wrong:
+            first = r["retrieval"]["first_answer_bearing_rank"]
+            out += [f"**{r['id']}** ({r.get('category')}, {exp_language_pair(r)}) {r['question']}",
+                    f"- expected: `{r['ground_truth']}` | first chunk with all evidence: "
+                    f"{('#' + str(first)) if first else 'none retrieved'}",
+                    f"- Speculative: {mark(r, 'speculative_rag')} {exp_clip(r['speculative_rag'].get('answer') or r['speculative_rag'].get('error'))}",
+                    f"- Plain: {mark(r, 'baseline')} {exp_clip(r['baseline'].get('answer') or r['baseline'].get('error'))}", ""]
+
+    out += exp_glossary()
+    return "\n".join(out)
+
+
+def exp_clip(text, limit=220):
+    text = " ".join(str(text or "").split())
+    return text if len(text) <= limit else text[:limit].rstrip() + " ..."
+
+
+def exp_glossary():
+    return ["", "## Metric definitions", "",
+            md_table(["Metric", "Meaning"], [
+                ["Accuracy (lenient)", "Share of questions whose answer contains one accepted phrasing of EVERY required fact. Whole-word matching, so 136 does not match 1136."],
+                ["Accuracy (strict)", "Same, but only the canonical (first) phrasing of each fact is accepted."],
+                ["Concept recall (answer)", "Average share of the required facts found in the answer (partial credit for multi-fact questions)."],
+                ["Token precision / recall / F1", "SQuAD-style word overlap with the best accepted phrasing, single-fact questions only. Long answers lower precision, so use it to compare systems, not to expect 100%."],
+                ["Oracle accuracy", "At least one of the drafts was correct: the ceiling the verifier could reach."],
+                ["Hit@n", "A single chunk among the top n holds ALL the evidence."],
+                ["Concept hit@n / recall@n", "The top n chunks TOGETHER hold all (hit) / the average share of (recall) the evidence facts."],
+                ["Precision@n (strict)", "Share of the top n chunks that hold ALL the evidence. Low by design when n is large: usually only 1-2 chunks can hold the answer."],
+                ["Precision@n (any group)", "Share of the top n chunks that hold at least one evidence fact."],
+                ["nDCG@n", "Ranking quality inside the retrieved set (1.0 = the most useful chunks come first)."],
+                ["MRR", "Mean of 1 / rank of the first chunk holding all the evidence."],
+                ["95% CI", "Wilson score interval. With few questions it is wide: that is the honest uncertainty."],
+            ]),
+            "", "Relevance of a chunk is judged from `evidence_concepts` (a proxy for human gold-chunk labels): "
+            "for CSV questions the film title AND the value, for text questions the answer-bearing sentence."]
+
+
+def exp_write_csv(path, results):
+    cols = ["id", "data_type", "category", "level", "question_language", "doc_language", "cross_language",
+            "source", "question", "ground_truth", "first_relevant_rank", "reciprocal_rank", "hit_at_k",
+            "spec_strict", "spec_lenient", "spec_concept_recall", "spec_token_f1", "spec_oracle",
+            "plain_strict", "plain_lenient", "plain_concept_recall", "plain_token_f1",
+            "spec_answer", "plain_answer", "spec_seconds", "plain_seconds", "llm_cost_usd"]
+    with open(path, "w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=cols)
+        writer.writeheader()
+        for r in results:
+            row = {c: r.get(c, "") for c in ("id", "data_type", "category", "level", "question_language",
+                                            "doc_language", "cross_language", "source", "question", "ground_truth")}
+            if r.get("status") == "ok":
+                ret = r["retrieval"]
+                top = max(int(c) for c in ret["at_k"])
+                row.update(first_relevant_rank=ret["first_answer_bearing_rank"] or "", reciprocal_rank=f"{ret['reciprocal_rank']:.4f}",
+                           hit_at_k=ret["at_k"][str(top)]["hit"])
+                for prefix, key in (("spec", "speculative_rag"), ("plain", "baseline")):
+                    if key in r:
+                        sc = exp_scores_of(r, key)
+                        row.update({f"{prefix}_strict": sc["correct_strict"], f"{prefix}_lenient": sc["correct_lenient"],
+                                    f"{prefix}_concept_recall": f"{sc['concept_recall']:.3f}",
+                                    f"{prefix}_token_f1": "" if sc["token_f1"] is None else f"{sc['token_f1']:.3f}",
+                                    f"{prefix}_answer": exp_clip(r[key].get("answer"), 600),
+                                    f"{prefix}_seconds": f"{r[key].get('seconds', 0):.1f}"})
+                row["spec_oracle"] = (r.get("speculative_rag") or {}).get("oracle_lenient", "")
+                row["llm_cost_usd"] = f"{(r.get('llm_usage') or {}).get('total_llm_cost_usd', 0):.8f}"
+            writer.writerow(row)
+
+
+def exp_make_run_dir(root):
+    root.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%d_%H%M%S")
+    path, n = root / f"run_{stamp}", 1
+    while path.exists():                     # never reuse (and so never append to) an existing folder
+        n += 1
+        path = root / f"run_{stamp}_{n}"
+    path.mkdir()
+    return path
+
+
+def run_experiment(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("--experiment", action="store_true", help="run experimental evaluation mode")
+    ap.add_argument("--ground-truth", default=str(DEFAULT_GT), help="ground-truth json (default: %(default)s)")
+    ap.add_argument("--out-dir", default=str(DEFAULT_OUT_ROOT), help="parent folder for run folders (default: %(default)s)")
+    ap.add_argument("--k", type=int, default=DEFAULT_RETRIEVAL_K, help="chunks to retrieve (default %(default)s)")
+    ap.add_argument("--clusters", type=int, default=DEFAULT_N_CLUSTERS)
+    ap.add_argument("--subsets", type=int, default=DEFAULT_N_SUBSETS)
+    ap.add_argument("--ids", nargs="*", help="only these question ids")
+    ap.add_argument("--data-types", nargs="*", choices=["structured", "unstructured"])
+    ap.add_argument("--categories", nargs="*", help="only these categories, e.g. year director name cross_language")
+    ap.add_argument("--levels", nargs="*", help="only these levels: easy medium hard")
+    ap.add_argument("--limit", type=int, help="only the first N selected questions")
+    ap.add_argument("--retrieval-only", action="store_true", help="retrieval metrics only, no drafting or verification")
+    ap.add_argument("--skip-index", action="store_true", help="do not call build_index() first (index already built)")
+    args = ap.parse_args(argv)
+
+    gt_path = Path(args.ground_truth)
+    items = json.loads(gt_path.read_text(encoding="utf-8"))
+    n_in_file = len(items)
+    for flag, field in ((args.ids, "id"), (args.data_types, "data_type"),
+                        (args.categories, "category"), (args.levels, "level")):
+        if flag:
+            items = [i for i in items if i.get(field) in set(flag)]
+    if args.limit:
+        items = items[:args.limit]
+    if not items:
+        raise SystemExit("No questions selected.")
+
+    if not args.skip_index:
+        build_index()
+    mapping = exp_resolve_sources(items, exp_indexed_names())
+
+    run_dir = exp_make_run_dir(Path(args.out_dir))
+    meta = {"run_id": run_dir.name, "ground_truth": str(gt_path), "n_in_file": n_in_file, "n_selected": len(items),
+            "k": args.k, "clusters": args.clusters, "subsets": args.subsets, "draft_model": DRAFT_MODEL,
+            "draft_reasoning": DRAFT_REASONING, "verify_model": VERIFY_MODEL, "retrieval_only": args.retrieval_only,
+            "source_map": mapping, "started": time.strftime("%Y-%m-%d %H:%M:%S")}
+    used = [{**i, "source": mapping.get(i.get("source"), i.get("source"))} for i in items]
+    (run_dir / "ground_truth_used.json").write_text(json.dumps(used, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Run folder: {run_dir}\nLoaded {len(items)} of {n_in_file} questions | k={args.k} | "
+          f"{'retrieval only' if args.retrieval_only else f'draft={DRAFT_MODEL}, verifier={VERIFY_MODEL}'}", flush=True)
+
+    results = []
+    for index, item in enumerate(items, start=1):
+        label = f"[{index}/{len(items)}] {item['id']}"
+        print(f"{label} {exp_clip(item['question'], 90)}", flush=True)
+        try:
+            row = exp_run_question(item, mapping.get(item.get("source")), args.k, args.clusters, args.subsets,
+                                   args.retrieval_only)
+            results.append(row)
+            if row.get("status") == "ok":
+                first = row["retrieval"]["first_answer_bearing_rank"]
+                line = f"    retrieval: first relevant chunk {('#' + str(first)) if first else 'NOT retrieved'}"
+                if not args.retrieval_only:
+                    sp, pl = exp_scores_of(row, "speculative_rag"), exp_scores_of(row, "baseline")
+                    flag = lambda s: "correct" if s["correct_lenient"] else "wrong"
+                    line += f" | Speculative {flag(sp)} | Plain {flag(pl)} | {row['speculative_rag'].get('seconds', 0):.1f}s"
+                print(line, flush=True)
+        except Exception as error:
+            exp_logger.exception("Question %s failed", item.get("id"))
+            results.append({"id": item.get("id"), "question": item["question"], "status": "error", "error": str(error)})
+            if any(t in str(error).lower() for t in VERIFIER_DOWN_MARKERS):
+                print("Stopping: the verifier is unavailable or credits are exhausted.")
+                break
+        (run_dir / "results.json").write_text(
+            json.dumps({"meta": meta, "results": results}, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+
+    meta["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    (run_dir / "results.json").write_text(
+        json.dumps({"meta": meta, "results": results}, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+    report = exp_build_report(meta, results)
+    (run_dir / "report.md").write_text(report, encoding="utf-8")
+    exp_write_csv(run_dir / "per_question.csv", results)
+    print("\n" + report)
+    print(f"\nAll files are in: {run_dir}")
+
+
+# =========================================================================== #
+# SECTION 3: evaluate.py (Standard Evaluation logic, completely unchanged)
+# =========================================================================== #
+logger = logging.getLogger("evaluate")
+
 EVAL_PATH = SESSION_DIR / "JSON-Test-cases/cluster_comparison_ground_truth.json"
 RESULTS_PATH = SESSION_DIR / "JSON-evaluation-results/eval_results.json"
 REPORT_PATH = RESULTS_PATH.with_name("eval_report.md")
-RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 K = DEFAULT_RETRIEVAL_K
 N_SUBSETS = DEFAULT_N_SUBSETS
@@ -161,9 +797,6 @@ def matches_item(text, item):
     return True
 
 
-VERIFIER_DOWN_MARKERS = ("verifier quota is exhausted", "resource_exhausted", "verifier model")
-
-
 def stage(progress, method, text):
     """Always-visible stage line: which method (SUBSETS / PLAIN RAG) the model is
     working on right now. Goes to the terminal and the app log (so also to
@@ -195,9 +828,6 @@ def run_drafts_and_verification(question, subsets, token_tracker=None, method=No
     }
 
 
-# --------------------------------------------------------------------------- #
-# Small metric helpers
-# --------------------------------------------------------------------------- #
 def concept_coverage(text, item):
     """Share of required_concepts groups found in text (1.0 = all groups)."""
     groups = item.get("required_concepts")
@@ -255,8 +885,8 @@ def _has_phrase(norm_text, phrase):
 
 def groups_found(text, groups):
     """One bool per concept group: does text contain at least one alternative of it?"""
-    norm = _norm(text)
-    return [any(_has_phrase(norm, phrase) for phrase in alternatives) for alternatives in groups]
+    norm_text = _norm(text)
+    return [any(_has_phrase(norm_text, phrase) for phrase in alternatives) for alternatives in groups]
 
 
 def retrieval_cutoffs(n_docs):
@@ -327,15 +957,6 @@ def mean_pairwise_jaccard(position_sets):
     return float(np.mean(values)) if values else 1.0
 
 
-def sign_test_p(wins, losses):
-    """Exact two-sided sign test on the discordant pairs."""
-    n = wins + losses
-    if n == 0:
-        return 1.0
-    tail = sum(comb(n, i) for i in range(min(wins, losses) + 1)) / (2 ** n)
-    return min(1.0, 2 * tail)
-
-
 def positions_of(docs, subsets):
     return [[docs.index(doc) + 1 for doc in subset] for subset in subsets]
 
@@ -344,9 +965,6 @@ def cluster_sizes(labels):
     return {str(int(l)): int(sum(int(x) == int(l) for x in labels)) for l in sorted(set(labels))}
 
 
-# --------------------------------------------------------------------------- #
-# One question
-# --------------------------------------------------------------------------- #
 def build_subsets_timed(docs, labels, distances, embeddings):
     """Build chain subsets; return (subsets, seconds, error_text)."""
     started = time.perf_counter()
@@ -406,6 +1024,7 @@ def score_speculative(item, subsets, positions, generated, construction_seconds,
         "draft_and_verification_seconds": generation_seconds,
     }
 
+
 def failed_speculative(error):
     return {
         "status": "error", "error": error, "final_correct": False,
@@ -417,9 +1036,6 @@ def failed_speculative(error):
     }
 
 
-# --------------------------------------------------------------------------- #
-# Human-readable trace (terminal = clipped, eval_trace.md = full text)
-# --------------------------------------------------------------------------- #
 def _clip(text, full):
     text = " ".join(str(text).split())
     if full or TRACE_CHARS <= 0 or len(text) <= TRACE_CHARS:
@@ -765,13 +1381,6 @@ def score_one_question(item, k, subsets_only, progress=""):
     return record
 
 
-# --------------------------------------------------------------------------- #
-# Reporting
-# --------------------------------------------------------------------------- #
-def pct(x):
-    return f"{x:.1%}"
-
-
 def mean(values):
     values = list(values)
     return float(np.mean(values)) if values else 0.0
@@ -793,12 +1402,6 @@ def summary_row(rows):
             x["subset_construction_seconds"] + x["draft_and_verification_seconds"] for x in v
         ),
     }
-
-
-def md_table(headers, rows):
-    lines = ["| " + " | ".join(headers) + " |", "|" + "|".join("---" for _ in headers) + "|"]
-    lines += ["| " + " | ".join(str(c) for c in row) + " |" for row in rows]
-    return "\n".join(lines)
 
 
 def structure_table(rows):
@@ -1019,12 +1622,12 @@ def build_report(results, k, subsets_only):
     return "\n".join(out)
 
 
-
-# --------------------------------------------------------------------------- #
-# Main
-# --------------------------------------------------------------------------- #
-def evaluate():
+def evaluate(argv=None):
     global N_CLUSTERS, TRACE, TRACE_CHARS, EVAL_PATH
+    if setup_logging is not None:
+        setup_logging(SESSION_DIR)
+    RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--k", type=int, default=K, help=f"chunks to retrieve (default {K})")
     parser.add_argument("--clusters", type=int, default=N_CLUSTERS,
@@ -1042,7 +1645,7 @@ def evaluate():
     parser.add_argument("--ids", nargs="*", help="only these question ids, e.g. E01 H02")
     parser.add_argument("--levels", nargs="*", help="only these levels: easy medium hard")
     parser.add_argument("--limit", type=int, help="only the first N selected questions")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.clusters != 2:
         raise SystemExit(
             f"--clusters {args.clusters} is not supported: build_subsets() takes chunks from "
@@ -1119,5 +1722,31 @@ def evaluate():
         print(f"Retrieval trace : {RETRIEVAL_TRACE_PATH}")
 
 
+# =========================================================================== #
+# Entrypoint router
+# =========================================================================== #
+_EXPERIMENT_ONLY_FLAGS = {
+    "--experiment",
+    "--out-dir",
+    "--subsets",
+    "--data-types",
+    "--categories",
+    "--retrieval-only",
+    "--skip-index",
+}
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    use_experiment = any(
+        arg in _EXPERIMENT_ONLY_FLAGS or any(arg.startswith(f + "=") for f in _EXPERIMENT_ONLY_FLAGS)
+        for arg in argv
+    )
+    if use_experiment:
+        run_experiment(argv)
+    else:
+        evaluate(argv)
+
+
 if __name__ == "__main__":
-    evaluate()
+    main()
