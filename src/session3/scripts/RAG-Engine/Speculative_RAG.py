@@ -4,6 +4,8 @@ import json
 import logging
 import sys
 import hashlib
+import base64
+import io
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import time
@@ -25,7 +27,7 @@ from langchain_core.runnables import RunnableLambda
 from langchain_core.output_parsers import StrOutputParser
 from langchain_chroma import Chroma
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
-from PIL import Image
+from PIL import Image, ImageOps
 import pytesseract
 
 try:
@@ -99,6 +101,24 @@ if missing:
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"        # OpenAI-compatible endpoint used by LangChain
 OPENROUTER_CHAT_URL = f"{OPENROUTER_BASE_URL}/chat/completions"
+
+# --- Image OCR ---------------------------------------------------------------------------
+# Images (handwriting, photos, scans) are transcribed by a vision-language model. Tesseract
+# is only a gated fallback, because it is very poor at handwriting.
+# The model comes from .env only (no hardcoded default): OCR_MODEL if set, otherwise the
+# same `model` value used for verification. It must be a vision-capable OpenRouter model.
+OCR_MODEL = (os.getenv("OCR_MODEL") or VERIFY_MODEL or "").strip()
+if not OCR_MODEL:
+    logger.critical("Set OCR_MODEL (or model) in .env to a vision-capable OpenRouter model")
+    raise RuntimeError("Missing OCR_MODEL in .env")
+OCR_MAX_SIDE = int(os.getenv("OCR_MAX_SIDE", "2000"))          # px, longest side sent to the model
+OCR_TIMEOUT = int(os.getenv("OCR_TIMEOUT", "90"))              # seconds per OCR request
+OCR_FALLBACK_LANGS = os.getenv("OCR_FALLBACK_LANGS", "eng").strip() or "eng"  # e.g. eng+ara
+OCR_MIN_CONFIDENCE = float(os.getenv("OCR_MIN_CONFIDENCE", "60"))  # Tesseract mean word confidence
+# Bump this when the OCR pipeline changes: already-indexed images are then re-extracted
+# instead of being skipped as "unchanged".
+OCR_PIPELINE_VERSION = "vlm-v1"
+IMAGE_SUFFIXES = (".jpg", ".jpeg", ".png")
 VERIFY_TIMEOUT = 4000  # seconds per verification request
 # No token limit is applied by default. Time is bounded instead: a draft that runs longer
 # than DRAFT_TIMEOUT is stuck (e.g. a reasoning loop), so it is cut off and retried
@@ -150,7 +170,8 @@ def get_index_status():
 if not any(path.suffix.lower() in (".pdf", ".parquet", ".pq", ".csv", ".json", ".jpg", ".jpeg", ".png") for path in DOCS_DIR.iterdir()):
     logger.warning("No PDF, Parquet, CSV, or JSON documents found in %s yet.", DOCS_DIR)
 
-logger.info("OpenRouter verifier model: %r | drafting model: %r", VERIFY_MODEL, DRAFT_MODEL)
+logger.info("OpenRouter verifier model: %r | drafting model: %r | OCR model: %r",
+            VERIFY_MODEL, DRAFT_MODEL, OCR_MODEL)
 
 
 # --------------------------------------------------------------------------- #
@@ -291,61 +312,85 @@ def _ocr_lines(image, language):
     return lines
 
 
-def _language_score(line, language):
-    text = line["text"]
-    letters = [char for char in text if char.isalpha()]
+OCR_PROMPT = (
+    "Transcribe all the text in this image exactly as written, in reading order, one line per "
+    "line of text. Keep the original language (English, Arabic or mixed). Do not translate, "
+    "summarize, correct or add commentary. If there is no legible text, reply exactly: [NO TEXT]"
+)
 
-    if not letters:
-        return 0.0
 
-    if language == "ara":
-        matching_letters = [
-            char for char in letters
-            if "\u0600" <= char <= "\u06ff"
-        ]
-    else:
-        matching_letters = [
-            char for char in letters
-            if ("a" <= char.lower() <= "z")
-        ]
+def _image_to_data_url(image_path):
+    """Load an image, apply its EXIF rotation, shrink it and return a base64 JPEG data URL."""
+    with Image.open(image_path) as image:
+        image = ImageOps.exif_transpose(image).convert("RGB")
+        image.thumbnail((OCR_MAX_SIDE, OCR_MAX_SIDE))
+        buffer = io.BytesIO()
+        image.save(buffer, format="JPEG", quality=90)
+    return "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode()
 
-    script_ratio = len(matching_letters) / len(letters)
-    return script_ratio * line["confidence"]
+
+def _extract_image_vlm(image_path):
+    """Transcribe an image with a vision-language model through OpenRouter."""
+    client = openai.OpenAI(
+        api_key=OPENROUTER_CHAT_API_KEY,
+        base_url=OPENROUTER_BASE_URL,
+        timeout=OCR_TIMEOUT,
+        max_retries=2,
+    )
+    started = time.perf_counter()
+    response = client.chat.completions.create(
+        model=OCR_MODEL,
+        temperature=0,
+        messages=[{
+            "role": "user",
+            "content": [
+                {"type": "text", "text": OCR_PROMPT},
+                {"type": "image_url", "image_url": {"url": _image_to_data_url(image_path)}},
+            ],
+        }],
+        extra_body={"reasoning": {"enabled": False}, "usage": {"include": True}},
+    )
+    text = (response.choices[0].message.content or "").strip()
+    usage = response.usage
+    logger.info(
+        "[OCR | OpenRouter %s] transcribed %s in %.2fs | input_tokens=%s | output_tokens=%s | chars=%d",
+        OCR_MODEL, os.path.basename(str(image_path)), time.perf_counter() - started,
+        getattr(usage, "prompt_tokens", "?"), getattr(usage, "completion_tokens", "?"), len(text),
+    )
+    return "" if text.upper() == "[NO TEXT]" else text
+
+
+def _extract_image_tesseract(image_path):
+    """Fallback OCR: one language set, light preprocessing and a confidence gate.
+
+    Returns "" when the result is unreliable, so that junk is never indexed.
+    """
+    with Image.open(image_path) as image:
+        image = ImageOps.autocontrast(ImageOps.exif_transpose(image).convert("L"))
+        lines = _ocr_lines(image, OCR_FALLBACK_LANGS)
+    if not lines:
+        return ""
+    mean_confidence = sum(line["confidence"] for line in lines) / len(lines)
+    if mean_confidence < OCR_MIN_CONFIDENCE:
+        logger.warning(
+            "[OCR] Tesseract confidence %.0f is below %.0f for %s: the text is unreliable, not indexing it",
+            mean_confidence, OCR_MIN_CONFIDENCE, os.path.basename(str(image_path)),
+        )
+        return ""
+    return "\n".join(line["text"] for line in sorted(lines, key=lambda item: item["top"]))
 
 
 def extract_image(image_path):
-    """Extract text by selecting the clearest OCR language for each line."""
-    with Image.open(image_path) as image:
-        image = image.convert("RGB")
-        candidates = []
+    """Transcribe an image with a vision model; fall back to a gated Tesseract pass."""
+    try:
+        text = _extract_image_vlm(image_path)
+        if text:
+            return text
+        logger.warning("[OCR] The vision model found no text in %s", image_path)
+    except Exception as error:
+        logger.warning("[OCR] Vision model failed (%s); falling back to Tesseract", error)
+    return _extract_image_tesseract(image_path)
 
-        for language in ("ara", "eng"):
-            for line in _ocr_lines(image, language):
-                candidates.append({
-                    **line,
-                    "language": language,
-                    "score": _language_score(line, language),
-                })
-
-        line_tolerance = max(12, int(image.height * 0.012))
-        selected_lines = []
-
-        for candidate in sorted(candidates, key=lambda item: item["top"]):
-            matching_index = next(
-                (
-                    index for index, selected in enumerate(selected_lines)
-                    if abs(selected["top"] - candidate["top"]) <= line_tolerance
-                ),
-                None,
-            )
-
-            if matching_index is None:
-                selected_lines.append(candidate)
-            elif candidate["score"] > selected_lines[matching_index]["score"]:
-                selected_lines[matching_index] = candidate
-
-        selected_lines.sort(key=lambda item: item["top"])
-        return "\n".join(line["text"] for line in selected_lines)
 
 def extract_parquet(parquet_path):
     """Convert text-bearing Parquet columns into indexed document blocks."""
@@ -469,7 +514,7 @@ def extract_document(document_path):
         return extract_csv(document_path)
     if suffix == ".json":
         return extract_json(document_path)
-    if suffix in (".jpg", ".jpeg", ".png"):
+    if suffix in IMAGE_SUFFIXES:
         return extract_image(document_path)
 
     raise ValueError(f"Unsupported document format: {suffix}")
@@ -657,6 +702,12 @@ def ingest_document(document_path, name=None, progress_callback=None):
     if suffix not in (".pdf", ".parquet", ".pq", ".csv", ".json", ".jpg", ".jpeg", ".png"):
         raise ValueError(f"Unsupported document format: {suffix}")
     file_hash = file_sha256(document_path)
+    if suffix in IMAGE_SUFFIXES:
+        # Tie the stored hash to the OCR pipeline, so an image indexed by an older/worse OCR
+        # is re-extracted (and its old chunks replaced) instead of being skipped as unchanged.
+        file_hash = hashlib.sha256(
+            f"{file_hash}|{OCR_PIPELINE_VERSION}|{OCR_MODEL}".encode()
+        ).hexdigest()
     collection = get_chroma_collection()
 
     # Chunks already stored for this exact file content (a previous run may have been
@@ -678,7 +729,11 @@ def ingest_document(document_path, name=None, progress_callback=None):
     text = extract_document(document_path)
     chunks = split_text_to_chunks(text)
     if not chunks:
-        logger.warning("[STAGE: INDEXING] No text could be extracted from %s", name)
+        logger.warning(
+            "[STAGE: INDEXING] No reliable text could be extracted from %s%s", name,
+            " (image: the vision model and the Tesseract fallback both failed the quality check)"
+            if suffix in IMAGE_SUFFIXES else "",
+        )
         return "empty", 0
 
     total = len(chunks)
