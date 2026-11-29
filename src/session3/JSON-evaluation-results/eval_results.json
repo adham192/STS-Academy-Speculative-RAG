@@ -1,5 +1,834 @@
 [
   {
+    "id": "AR01",
+    "question": "ما اسم الكتاب الذي يتحدث عنه هذا النص؟",
+    "level": "easy",
+    "topic": "عنوان الكتاب",
+    "ground_truth": "تحفة الأولاد في توحيد رب العباد",
+    "source": "book_1038-train-00000-of-00001.parquet",
+    "language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "draft_model": "qwen/qwen3.5-9b",
+    "verifier_model": "qwen/qwen3.7-flash",
+    "status": "ok",
+    "retrieval": {
+      "retrieved_chunks": 20,
+      "answer_bearing_chunk_found": true,
+      "first_answer_bearing_rank": 4,
+      "reciprocal_rank": 0.25,
+      "rank_to_full_coverage": 4,
+      "n_concept_groups": 2,
+      "missing_concepts": [],
+      "chunk_concept_matches": [
+        1,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        1,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "group_labels": [
+        "تحفة الأولاد",
+        "توحيد رب العباد"
+      ],
+      "chunk_groups_found": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [],
+        [
+          1,
+          2
+        ],
+        [],
+        [
+          1,
+          2
+        ],
+        [],
+        [
+          1,
+          2
+        ],
+        [],
+        [],
+        [],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [],
+        [
+          1
+        ],
+        [],
+        [],
+        [],
+        [
+          1,
+          2
+        ],
+        []
+      ],
+      "at_k": {
+        "1": {
+          "hit": false,
+          "concept_hit": false,
+          "recall": 0.5,
+          "precision": 1.0,
+          "ndcg": 0.5
+        },
+        "3": {
+          "hit": false,
+          "concept_hit": false,
+          "recall": 0.5,
+          "precision": 0.6666666666666666,
+          "ndcg": 0.38268031849431083
+        },
+        "5": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.6,
+          "ndcg": 0.4226415848467783
+        },
+        "10": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.5,
+          "ndcg": 0.5074143929436116
+        },
+        "20": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.45,
+          "ndcg": 0.7426960396933994
+        }
+      },
+      "cluster_sizes": {
+        "0": 10,
+        "1": 10
+      }
+    },
+    "speculative_rag": {
+      "status": "ok",
+      "answer": "اسم الكتاب الذي يتحدث عنه النص هو \"تحفة الأولاد في توحيد رب العباد\".",
+      "draft_answers": [
+        "اسم الكتاب الذي يتحدث عنه النص هو منظومة \"تحفة الأولاد في توحيد رب العباد\".",
+        "اسم الكتاب هو المنظومة التي تحتوي على خلاصة عقيدة أهل السنة والجماعة في التوحيد.",
+        "اسم الكتاب الذي يتحدث عنه النص هو \"تحفة الأولاد في توحيد رب العباد\".",
+        "اسم الكتاب الذي يتحدث عنه النص هو \"تُحْفَةِ الأَوْلاد\".",
+        "اسم الكتاب الذي يتحدث عنه النص هو منظومة \"تحفة الأولاد في توحيد رب العباد\"."
+      ],
+      "verifier_scores": [
+        10.0,
+        5.0,
+        10.0,
+        8.0,
+        10.0
+      ],
+      "best_draft_index": 2,
+      "verifier_decision": "Candidate 2 provides the most precise answer by identifying the work as a book/poem titled 'تحفة الأولاد في توحيد رب العباد' without the potentially confusing term 'منظومة' (poem/system) which might imply it is not a book, although the text calls it both. More importantly, Candidate 2 cites passage index [7] in its evidence_source_passage_indexes. Passage [7] explicitly states: 'هذه المنظومة هي الجزء الأول من النظم المشتمل على خلاصة عقيدة أهل السنة والجماعة في التوحيد' and refers to the author's works. While all candidates cite similar passages, Candidate 2's rationale and answer are slightly more direct and accurate in naming the specific title found in the text (Row 4/Passage 2 and Row 9/Passage 3). However, looking closely at the provided indices: \n\nPassage 0: Contains intro mentioning 'تحفة الأولاد'.\nPassage 1: General theology.\nPassage 2: Explicitly says: 'وهي منظومة \"تحفة الأولاد في توحيد رب العباد\"'.\nPassage 3: Mentions 'تحفة الأولاد'.\n\nCandidate 0 cites evidence from index [2].\nCandidate 2 cites evidence from index [7]. Let's check index [7]. Index [7] is '[Row 8] page_header: ٦ | بعض مؤلفاته ... ٢١. مختصر سبيل الرشاد في شرح الجزء الأول من تحفة الأولاد.' This lists it as a work but doesn't define the main poem's full title as clearly as Passage 2 or 3.\n\nActually, let's re-evaluate based on strict evidence support.\nPassage 2 (Index 2 in source list): 'وهي منظومة \"تحفة الأولاد في توحيد رب العباد\"'.\nPassage 3 (Index 3 in source list): 'سَمَّيْتُهُ بِـ \"تُحْفَةِ الأَوْلادِ\"'.\n\nCandidate 0 uses evidence_source_passage_indexes: [2]. This is correct.\nCandidate 2 uses evidence_source_passage_indexes: [7]. Passage 7 mentions 'تحفة الأولاد' in a list of other works ('مختصر سبيل الرشاد في شرح الجزء الأول من تحفة الأولاد'). It does not explicitly state that the *main* text being discussed is this poem, but rather lists a commentary on it. \n\nWait, let's look at the source passage indexing again.\nThe prompt lists sources as a list of strings. \nIndex 0: Row 24\nIndex 1: Row 135\nIndex 2: Row 4 (Contains: 'وهي منظومة \"تحفة الأولاد في توحيد رب العباد\"')\nIndex 3: Row 9 (Contains: 'نبذة عن المنظومة...')\nIndex 4: Row 22\nIndex 5: Footnotes/List\nIndex 6: Row 8 (List of works)\nIndex 7: Row 9 (Repeated? No, the input has duplicates or different rows. Let's trace carefully.)\n\nThe input array:\n0: Row 24\n1: Row 135\n2: Row 4\n3: Row 9\n4: Row 22\n5: Footnote row\n6: Row 8\n7: Row 9 (Duplicate content of Row 9?) - Actually, looking at the raw text, there are multiple entries. \nLet's look at Candidate 2's evidence index [7]. If index 7 corresponds to the second occurrence of Row 9 or similar, it might be valid. But usually, the first clear definition is best.\n\nHowever, Candidate 0 and 2 have very similar answers. Candidate 0 says 'منظومة', Candidate 2 says just the title. The question asks for the name of the *book*. The text calls it a 'manzuma' (poem) but also discusses it as a book/text. \n\nLet's look at the Rationale quality.\nCandidate 0: 'The text explicitly identifies the name of the poem being discussed in the document.'\nCandidate 2: 'The text explicitly identifies the book being discussed as the poem titled...' \n\nCandidate 2's answer is slightly better formatted as a direct answer to 'What is the name of the book?'. \n\nCrucially, let's check the Evidence Index validity.\nCandidate 0 points to [2]. Passage 2 is Row 4. It says: 'وهي منظومة \"تحفة الأولاد في تويد رب العباد\"'. This is perfect evidence.\nCandidate 2 points to [7]. In the provided list, index 7 is: '[Row 9] page_header: - ٧ -\\nbody: نبذة عن المنظومة\\rهذه المنظومة هي الجزء الأول من النظم المشتمل على خلاصة عقيدة أهل السنة والجماعة في التوحيد.' This passage describes the nature of the poem but does NOT give the full title 'تحفة الأولاد في توحيد رب العباد' explicitly in that specific snippet (it just says 'this poem'). The full title is in Passage 2 and Passage 3. \n\nTherefore, Candidate 0 has stronger/more direct evidence citation ([2] contains the full title). Candidate 2 cites [7] which only contains a description, not the full title. \n\nThus, Candidate 0 is technically superior in evidence grounding.\n\nHowever, often these models map indices differently. Let's assume standard 0-based indexing of the provided JSON array.\nArray[2] is Row 4. It contains the full title.\nArray[7] is Row 9 (the second one listed in the block, or perhaps the duplicate). It contains 'نبذة عن المنظومة'.\n\nCandidate 0 is the winner because its cited evidence directly supports the full title claim, whereas Candidate 2's cited evidence is less specific regarding the full title.\n\nWait, looking at Candidate 0's answer: 'اسم الكتاب الذي يتحدث عنه النص هو منظومة \"تحفة الأولاد في توحيد رب العباد\".'\nCandidate 2's answer: 'اسم الكتاب الذي يتحدث عنه النص هو \"تحفة الأولاد في توحيد رب العباد\".'\n\nBoth are good. But Candidate 0's evidence is better. \n\nLet's double check if I missed something. Is there a reason to prefer 2? \nMaybe the user considers 'Book' vs 'Poem'. The text says 'Manzuma' (Poem). The question asks for 'Kitab' (Book). The text treats them interchangeably or as a book containing the poem. \n\nI will stick with Candidate 0 due to better evidence mapping.\n\nRe-reading the candidates:\nCandidate 0: evidence_source_passage_indexes: [2]\nCandidate 2: evidence_source_passage_indexes: [7]\n\nPassage 2 (Index 2): 'وهي منظومة \"تحفة الأولاد في توحيد رب العباد\"'\nPassage 7 (Index 7): 'هذه المنظومة هي الجزء الأول من النظم المشتمل على خلاصة عقيدة أهل السنة والجماعة في التوحيد.'\n\nPassage 2 explicitly names the work. Passage 7 describes it but doesn't name it fully (just 'this poem'). Therefore, Candidate 0's evidence is superior.\n\nOne detail: Candidate 0 includes 'منظومة' in the answer. Candidate 2 excludes it. The question asks for the name of the *book*. 'Tuhfat al-Awlad fi Tawhid Rabb al-Ibad' is the name. 'Manzuma' is the genre/type. Both are acceptable. The deciding factor is the evidence strength. Candidate 0 wins.",
+      "subset_chunk_positions": [
+        [
+          3,
+          10,
+          4,
+          5
+        ],
+        [
+          10,
+          12,
+          5,
+          15
+        ],
+        [
+          12,
+          7,
+          15,
+          8
+        ],
+        [
+          7,
+          9,
+          1,
+          2
+        ],
+        [
+          9,
+          14,
+          2,
+          4
+        ]
+      ],
+      "final_correct": true,
+      "oracle_draft_correct": true,
+      "subset_hit": true,
+      "answer_concept_recall": 1.0,
+      "best_subset_concept_coverage": 1.0,
+      "distinct_chunks_used": 12,
+      "mean_subset_overlap": 0.12857142857142856,
+      "intra_subset_similarity": 0.5303880530554806,
+      "mean_chunk_distance": 0.6220241068354283,
+      "subset_construction_seconds": 0.0007274130002770107,
+      "draft_and_verification_seconds": 76.43121645000065
+    },
+    "baseline": {
+      "answer": "اسم الكتاب الذي يتحدث عنه النص هو منظومة \"تحفة الأولاد في توحيد رب العباد\".",
+      "correct": true,
+      "answer_concept_recall": 1.0,
+      "seconds": 1.6350502269997378
+    },
+    "llm_usage": {
+      "draft_model": "qwen/qwen3.5-9b",
+      "verifier_model": "qwen/qwen3.7-flash",
+      "question_tokens": 28,
+      "draft_openrouter_input": 15027,
+      "draft_openrouter_output": 638,
+      "draft_openrouter_cost": 0.00212896,
+      "draft_openrouter_cost_provider_reported_calls": 6,
+      "draft_openrouter_cost_estimated_calls": 0,
+      "verifier_openrouter_input": 8738,
+      "verifier_openrouter_output": 8047,
+      "verifier_openrouter_cost": 0.00130825,
+      "verifier_openrouter_cost_provider_reported_calls": 2,
+      "verifier_openrouter_cost_estimated_calls": 0,
+      "total_llm_cost_usd": 0.00343721
+    }
+  },
+  {
+    "id": "AR02",
+    "question": "ما اسم الناظم المذكور في نبذة الناظم؟",
+    "level": "easy",
+    "topic": "اسم المؤلف",
+    "ground_truth": "محمد بن عيد الشعباني",
+    "source": "book_1038-train-00000-of-00001.parquet",
+    "language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "draft_model": "qwen/qwen3.5-9b",
+    "verifier_model": "qwen/qwen3.7-flash",
+    "status": "ok",
+    "retrieval": {
+      "retrieved_chunks": 20,
+      "answer_bearing_chunk_found": true,
+      "first_answer_bearing_rank": 2,
+      "reciprocal_rank": 0.5,
+      "rank_to_full_coverage": 2,
+      "n_concept_groups": 1,
+      "missing_concepts": [],
+      "chunk_concept_matches": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "group_labels": [
+        "محمد بن عيد الشعباني"
+      ],
+      "chunk_groups_found": [
+        [],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [],
+        [
+          1
+        ],
+        [],
+        [
+          1
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "at_k": {
+        "1": {
+          "hit": false,
+          "concept_hit": false,
+          "recall": 0.0,
+          "precision": 0.0,
+          "ndcg": 0.0
+        },
+        "3": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.6666666666666666,
+          "ndcg": 0.5307212739772434
+        },
+        "5": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.6,
+          "ndcg": 0.592512031964586
+        },
+        "10": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.4,
+          "ndcg": 0.7226387152952866
+        },
+        "20": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.2,
+          "ndcg": 0.7226387152952866
+        }
+      },
+      "cluster_sizes": {
+        "0": 6,
+        "1": 14
+      }
+    },
+    "speculative_rag": {
+      "status": "ok",
+      "answer": "اسم الناظم المذكور في نبذة الناظم هو محمد بن عيد الشعباني.",
+      "draft_answers": [
+        "اسم الناظم المذكور في نبذة الناظم هو محمد بن عيد الشعباني.",
+        "اسم الناظم المذكور في نبذة الناظم هو الشيخ المقرئ محمد بن عيد الشعباني.",
+        "اسم الناظم المذكور في نبذة الناظم هو محمد بن عيد الشعباني.",
+        "اسم الناظم المذكور في نبذة الناظم هو محمد بن عبد الوهاب.",
+        "اسم الناظم المذكور في نبذة الناظم هو محمد بن عيد الشعباني."
+      ],
+      "verifier_scores": [
+        10.0,
+        10.0,
+        10.0,
+        0.0,
+        0.0
+      ],
+      "best_draft_index": 2,
+      "verifier_decision": "Candidate 2 correctly identifies the name 'Muhammad bin Eid al-Sha'bani' and cites passage index 7 (which corresponds to source passage [6] in the provided list), which explicitly states: 'محمد بن عيد الشعباني: اسم الناظم' (Muhammad bin Eid al-Sha'bani: the name of the author/nazim). This is the most direct evidence. Candidate 0 and 1 cite passages that contain the name but do not explicitly label it as 'the name of the nazim' in the same direct manner as passage 7, or they rely on less specific citations.",
+      "subset_chunk_positions": [
+        [
+          11,
+          12,
+          3,
+          7
+        ],
+        [
+          12,
+          15,
+          7,
+          6
+        ],
+        [
+          15,
+          14,
+          6,
+          2
+        ],
+        [
+          14,
+          18,
+          1,
+          4
+        ],
+        [
+          18,
+          19,
+          4,
+          3
+        ]
+      ],
+      "final_correct": true,
+      "oracle_draft_correct": true,
+      "subset_hit": true,
+      "answer_concept_recall": 1.0,
+      "best_subset_concept_coverage": 1.0,
+      "distinct_chunks_used": 12,
+      "mean_subset_overlap": 0.12857142857142856,
+      "intra_subset_similarity": 0.5371359787313672,
+      "mean_chunk_distance": 0.6442157586708577,
+      "subset_construction_seconds": 0.0014213409995136317,
+      "draft_and_verification_seconds": 55.974646818998735
+    },
+    "baseline": {
+      "answer": "اسم الناظم المذكور في نبذة الناظم هو الشيخ المقرئ محمد بن عبد العظيم بن عيد بن شعبان المعروف بـ (محمد بن عيد الشعباني).",
+      "correct": true,
+      "answer_concept_recall": 1.0,
+      "seconds": 1.687377068999922
+    },
+    "llm_usage": {
+      "draft_model": "qwen/qwen3.5-9b",
+      "verifier_model": "qwen/qwen3.7-flash",
+      "question_tokens": 26,
+      "draft_openrouter_input": 15904,
+      "draft_openrouter_output": 746,
+      "draft_openrouter_cost": 0.00213706,
+      "draft_openrouter_cost_provider_reported_calls": 6,
+      "draft_openrouter_cost_estimated_calls": 0,
+      "verifier_openrouter_input": 9604,
+      "verifier_openrouter_output": 5448,
+      "verifier_openrouter_cost": 0.00099636,
+      "verifier_openrouter_cost_provider_reported_calls": 2,
+      "verifier_openrouter_cost_estimated_calls": 0,
+      "total_llm_cost_usd": 0.00313342
+    }
+  },
+  {
+    "id": "AR03",
+    "question": "في أي قرية ولد الناظم؟",
+    "level": "medium",
+    "topic": "مكان الميلاد",
+    "ground_truth": "قرية من قرى الريف المصري التابعة لمدينة بنها بمحافظة القليوبية",
+    "source": "book_1038-train-00000-of-00001.parquet",
+    "language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "draft_model": "qwen/qwen3.5-9b",
+    "verifier_model": "qwen/qwen3.7-flash",
+    "status": "ok",
+    "retrieval": {
+      "retrieved_chunks": 20,
+      "answer_bearing_chunk_found": true,
+      "first_answer_bearing_rank": 1,
+      "reciprocal_rank": 1.0,
+      "rank_to_full_coverage": 1,
+      "n_concept_groups": 2,
+      "missing_concepts": [],
+      "chunk_concept_matches": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "group_labels": [
+        "قرية من قرى الريف المصري",
+        "بنها بمحافظة القليوبية"
+      ],
+      "chunk_groups_found": [
+        [
+          1,
+          2
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "at_k": {
+        "1": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "ndcg": 1.0
+        },
+        "3": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "ndcg": 1.0
+        },
+        "5": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.2,
+          "ndcg": 1.0
+        },
+        "10": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.1,
+          "ndcg": 1.0
+        },
+        "20": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.05,
+          "ndcg": 1.0
+        }
+      },
+      "cluster_sizes": {
+        "0": 9,
+        "1": 11
+      }
+    },
+    "speculative_rag": {
+      "status": "ok",
+      "answer": "ولد الناظم في قرية من قرى الريف المصري التابعة لمدينة بنها بمحافظة القليوبية.",
+      "draft_answers": [
+        "ولد الناظم في قرية من قرى الريف المصري التابعة لمدينة بنها بمحافظة القليوبية.",
+        "The documents do not contain information about the village where the author was born.",
+        "The documents do not contain information about the village where the author was born.",
+        "The provided documents do not contain information about the village where the author was born.",
+        "The documents do not contain information about the village where the author was born."
+      ],
+      "verifier_scores": [
+        10.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "best_draft_index": 0,
+      "verifier_decision": "No tie: selected the uniquely highest-scoring draft.",
+      "subset_chunk_positions": [
+        [
+          1,
+          6,
+          9,
+          10
+        ],
+        [
+          6,
+          8,
+          10,
+          11
+        ],
+        [
+          8,
+          7,
+          11,
+          13
+        ],
+        [
+          7,
+          14,
+          3,
+          4
+        ],
+        [
+          14,
+          5,
+          4,
+          9
+        ]
+      ],
+      "final_correct": true,
+      "oracle_draft_correct": true,
+      "subset_hit": true,
+      "answer_concept_recall": 1.0,
+      "best_subset_concept_coverage": 1.0,
+      "distinct_chunks_used": 12,
+      "mean_subset_overlap": 0.12857142857142856,
+      "intra_subset_similarity": 0.5149874836137639,
+      "mean_chunk_distance": 0.7056376251429174,
+      "subset_construction_seconds": 0.0008200830015994143,
+      "draft_and_verification_seconds": 9.28461916300148
+    },
+    "baseline": {
+      "answer": "ولد الناظم في قرية من قرى الريف المصري التابعة لمدينة بنها بمحافظة القليوبية.",
+      "correct": true,
+      "answer_concept_recall": 1.0,
+      "seconds": 1.8200490369999898
+    },
+    "llm_usage": {
+      "draft_model": "qwen/qwen3.5-9b",
+      "verifier_model": "qwen/qwen3.7-flash",
+      "question_tokens": 17,
+      "draft_openrouter_input": 16353,
+      "draft_openrouter_output": 621,
+      "draft_openrouter_cost": 0.00251995,
+      "draft_openrouter_cost_provider_reported_calls": 6,
+      "draft_openrouter_cost_estimated_calls": 0,
+      "verifier_openrouter_input": 5095,
+      "verifier_openrouter_output": 580,
+      "verifier_openrouter_cost": 0.00022825,
+      "verifier_openrouter_cost_provider_reported_calls": 1,
+      "verifier_openrouter_cost_estimated_calls": 0,
+      "total_llm_cost_usd": 0.0027482
+    }
+  },
+  {
+    "id": "AR04",
+    "question": "ما هي الصلة التي تجعل الناظم يعرف باسم محمد بن عيد الشعباني؟",
+    "level": "medium",
+    "topic": "اسم النسب",
+    "ground_truth": "المعروف بـ محمد بن عيد الشعباني",
+    "source": "book_1038-train-00000-of-00001.parquet",
+    "language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "draft_model": "qwen/qwen3.5-9b",
+    "verifier_model": "qwen/qwen3.7-flash",
+    "status": "ok",
+    "retrieval": {
+      "retrieved_chunks": 20,
+      "answer_bearing_chunk_found": true,
+      "first_answer_bearing_rank": 1,
+      "reciprocal_rank": 1.0,
+      "rank_to_full_coverage": 1,
+      "n_concept_groups": 1,
+      "missing_concepts": [],
+      "chunk_concept_matches": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "group_labels": [
+        "محمد بن عيد الشعباني"
+      ],
+      "chunk_groups_found": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [],
+        [],
+        [
+          1
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "at_k": {
+        "1": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "ndcg": 1.0
+        },
+        "3": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "ndcg": 1.0
+        },
+        "5": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.6,
+          "ndcg": 0.8318724637288826
+        },
+        "10": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.4,
+          "ndcg": 0.9709286432396583
+        },
+        "20": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.2,
+          "ndcg": 0.9709286432396583
+        }
+      },
+      "cluster_sizes": {
+        "0": 7,
+        "1": 13
+      }
+    },
+    "speculative_rag": {
+      "status": "ok",
+      "answer": "يُعرف الناظم باسم محمد بن عيد الشعباني لأنه هو الشيخ المقرئ محمد بن عبد العظيم بن عيد بن محمود بن شعبان.",
+      "draft_answers": [
+        "يُعرف الناظم باسم محمد بن عيد الشعباني لأنه هو الشيخ المقرئ محمد بن عبد العظيم بن عيد بن محمود بن شعبان.",
+        "الناظم يُعرف باسم محمد بن عيد الشعباني، كما ورد في النص بأنه الشيخ المقرئ لهذا المنظومة.",
+        "الناظم يُعرف باسم محمد بن عيد الشعباني، كما ورد في نص المخطوط: \"قال الشيخ المقرئ: 'محمد بن عيد الشعباني' -حفظه الله-\".",
+        "لا تحتوي الوثائق المقدمة على أي معلومات توضح الصلة التي تجعل الناظم يعرف باسم محمد بن عيد الشعباني.",
+        "الناظم يُعرف باسم محمد بن عيد الشعباني."
+      ],
+      "verifier_scores": [
+        10.0,
+        5.0,
+        5.0,
+        0.0,
+        5.0
+      ],
+      "best_draft_index": 0,
+      "verifier_decision": "No tie: selected the uniquely highest-scoring draft.",
+      "subset_chunk_positions": [
+        [
+          1,
+          2,
+          6,
+          10
+        ],
+        [
+          2,
+          3,
+          10,
+          11
+        ],
+        [
+          3,
+          4,
+          11,
+          9
+        ],
+        [
+          4,
+          8,
+          5,
+          7
+        ],
+        [
+          8,
+          16,
+          7,
+          6
+        ]
+      ],
+      "final_correct": true,
+      "oracle_draft_correct": true,
+      "subset_hit": true,
+      "answer_concept_recall": 1.0,
+      "best_subset_concept_coverage": 1.0,
+      "distinct_chunks_used": 12,
+      "mean_subset_overlap": 0.12857142857142856,
+      "intra_subset_similarity": 0.5574559003624795,
+      "mean_chunk_distance": 0.5246814371953009,
+      "subset_construction_seconds": 0.0008856120002747048,
+      "draft_and_verification_seconds": 25.08110658300211
+    },
+    "baseline": {
+      "answer": "الناظم يُعرف باسم محمد بن عيد الشعباني لأنه هو الشيخ المقرئ محمد بن عبد العظيم بن عيد بن محمود بن شعبان.",
+      "correct": true,
+      "answer_concept_recall": 1.0,
+      "seconds": 1.6365904580015922
+    },
+    "llm_usage": {
+      "draft_model": "qwen/qwen3.5-9b",
+      "verifier_model": "qwen/qwen3.7-flash",
+      "question_tokens": 43,
+      "draft_openrouter_input": 16029,
+      "draft_openrouter_output": 733,
+      "draft_openrouter_cost": 0.00247316,
+      "draft_openrouter_cost_provider_reported_calls": 6,
+      "draft_openrouter_cost_estimated_calls": 0,
+      "verifier_openrouter_input": 4969,
+      "verifier_openrouter_output": 2364,
+      "verifier_openrouter_cost": 0.00045639,
+      "verifier_openrouter_cost_provider_reported_calls": 1,
+      "verifier_openrouter_cost_estimated_calls": 0,
+      "total_llm_cost_usd": 0.00292955
+    }
+  },
+  {
     "id": "AR05",
     "question": "ما أول واجب على العباد حسب مقدمة النص؟",
     "level": "hard",
@@ -117,11 +946,11 @@
     },
     "speculative_rag": {
       "status": "ok",
-      "answer": "أول واجب على العباد هو معرفة الله بإلهيته وربوبيته وأسمائه وصفاته وتوحيده بذلك.",
+      "answer": "أول واجب على العباد هو معرفة الله بإلهيته وربوبيته وأسمائه وصفاته وتوحيده بذلك والعمل به.",
       "draft_answers": [
         "أول واجب على العباد هو معرفة الله بإلهيته وربوبيته وأسمائه وصفاته وتوحيده بذلك.",
-        "أول واجب على العباد هو معرفة الله بإلهيته وربوبيته وأسمائه وصفاته وتوحيده بذلك.",
-        "أول واجب على العباد هو تحقيق التوحيد.",
+        "أول واجب على العباد هو معرفة الله بإلهيته وربوبيته وأسمائه وصفاته وتوحيده بذلك والعمل به.",
+        "أول واجب على العباد هو تحقيق التوحيد وتخليصه وتصفيته من شوائب الشرك والبدع والمعاصي.",
         "أول واجب على العباد هو معرفة الرحمن بالتوحيد.",
         "أول واجب على العباد هو التوحيد."
       ],
@@ -130,10 +959,10 @@
         10.0,
         8.0,
         9.0,
-        7.0
+        10.0
       ],
-      "best_draft_index": 0,
-      "verifier_decision": "Both candidates provide the correct answer supported by the text. However, Candidate 0 is better because its rationale correctly identifies that the specific definition of the first duty ('knowledge of God...') is found in the introduction (Document [4] / Row 1), whereas Candidate 1's rationale quotes a general statement about salvation but fails to explicitly link it to the specific content of the duty as clearly as Candidate 0 does. Additionally, Candidate 0's source index points to the correct document containing the explicit answer.",
+      "best_draft_index": 1,
+      "verifier_decision": "Candidate 1 provides the most complete and accurate answer based on Source Passage 3. The passage explicitly states that salvation depends on 'knowing the first obligation... and acting upon it' (معرفة أول مفروض عليهم والعمل به). While Candidate 0 and Candidate 4 correctly identify 'Tawhid' or 'Knowledge of God' as the subject, Candidate 1 includes the crucial component of 'acting upon it' which is explicitly mentioned in the text as part of the requirement for success. Candidate 1's rationale accurately cites the specific passage supporting this comprehensive definition.",
       "subset_chunk_positions": [
         [
           7,
@@ -174,31 +1003,31 @@
       "distinct_chunks_used": 12,
       "mean_subset_overlap": 0.12857142857142856,
       "intra_subset_similarity": 0.5531293789223622,
-      "mean_chunk_distance": 0.47413194676240283,
-      "subset_construction_seconds": 0.0007480549993488239,
-      "draft_and_verification_seconds": 47.76613415800057
+      "mean_chunk_distance": 0.4743935740511187,
+      "subset_construction_seconds": 0.0007322349993046373,
+      "draft_and_verification_seconds": 68.27532975699796
     },
     "baseline": {
-      "answer": "أول واجب على العباد هو التوحيد.",
+      "answer": "أول واجب على العباد هو معرفة الرحمن بالتوحيد.",
       "correct": false,
       "answer_concept_recall": 0.0,
-      "seconds": 2.394837797000946
+      "seconds": 2.0416972499988333
     },
     "llm_usage": {
       "draft_model": "qwen/qwen3.5-9b",
       "verifier_model": "qwen/qwen3.7-flash",
-      "question_tokens": 10,
-      "draft_openrouter_input": 16275,
-      "draft_openrouter_output": 335,
-      "draft_openrouter_cost": 0.00197326,
+      "question_tokens": 27,
+      "draft_openrouter_input": 16929,
+      "draft_openrouter_output": 738,
+      "draft_openrouter_cost": 0.002609965,
       "draft_openrouter_cost_provider_reported_calls": 6,
       "draft_openrouter_cost_estimated_calls": 0,
-      "verifier_openrouter_input": 10080,
-      "verifier_openrouter_output": 4694,
-      "verifier_openrouter_cost": 0.0009126200000000001,
+      "verifier_openrouter_input": 10479,
+      "verifier_openrouter_output": 6258,
+      "verifier_openrouter_cost": 0.00112791,
       "verifier_openrouter_cost_provider_reported_calls": 2,
       "verifier_openrouter_cost_estimated_calls": 0,
-      "total_llm_cost_usd": 0.0028858800000000004
+      "total_llm_cost_usd": 0.003737875
     }
   },
   {
@@ -309,59 +1138,59 @@
         }
       },
       "cluster_sizes": {
-        "0": 7,
-        "1": 13
+        "0": 9,
+        "1": 11
       }
     },
     "speculative_rag": {
       "status": "ok",
-      "answer": "كان الشيخ الذي قرأ على الناظم ختمة برواية حفص هو الشيخ أحمد حامد آل طعيمة.",
+      "answer": "قرأ على الناظم الشيخ أحمد حامد آل طعيمة ختمة برواية حفص عن عاصم.",
       "draft_answers": [
-        "قرأ على الشيخ محمد بن عيد الشعباني ختمة برواية حفص عن عاصم الشيخ أحمد حامد آل طعيمة.",
-        "لا يمكن تحديد الشيخ الذي قرأ على الناظم ختمة برواية حفص بناءً على الوثائق المقدمة لأنها لا تحتوي على هذه المعلومة.",
-        "لا توجد معلومات في الوثائق المقدمة عن الشيخ الذي قرأ على الناظم ختمة برواية حفص.",
-        "الشيخ الذي قرأ على الناظم ختمة كاملة برواية حفص هو الشيخ عبد الرازق السيد البكري.",
-        "كان الشيخ الذي قرأ على الناظم ختمة برواية حفص هو الشيخ أحمد حامد آل طعيمة."
+        "الشيخ الذي قرأ عليه الناظم ختمة كاملة برواية حفص هو الشيخ عبد الرازق السيد البكري.",
+        "كان الشيخ الذي قرأ على الناظم ختمة برواية حفص هو الشيخ أحمد حامد آل طعيمة.",
+        "قرأ على الناظم الشيخ أحمد حامد آل طعيمة ختمة برواية حفص عن عاصم.",
+        "The documents do not contain the name of the Sheikh who recited the khatma by the reciter with the Hafs narration.",
+        "The documents do not contain information about which sheikh read the reciter a complete recitation via the Hafs narration."
       ],
       "verifier_scores": [
-        1.0,
-        0.0,
-        0.0,
         5.0,
-        10.0
+        10.0,
+        10.0,
+        0.0,
+        0.0
       ],
-      "best_draft_index": 4,
-      "verifier_decision": "No tie: selected the uniquely highest-scoring draft.",
+      "best_draft_index": 2,
+      "verifier_decision": "Candidate 2 provides a more precise answer by specifying the full chain of narration: 'Hafs over Asim' (حفص عن عاصم). The source passage explicitly states 'broiwayat Hafs min tariq al-Shatibiyya' and in the context of Quranic recitation, this refers to the standard transmission from Asim. Candidate 1 omits 'over Asim', which is a key part of the specific reading tradition mentioned in the text ('Khatma via Hafs'). Both candidates correctly identify Sheikh Ahmad Hamid Al-Tayyem as the teacher, but Candidate 2's inclusion of the complete attribution makes it more specific and accurate according to the evidence.",
       "subset_chunk_positions": [
         [
-          11,
-          12,
-          2,
-          4
-        ],
-        [
-          12,
-          13,
-          4,
-          10
-        ],
-        [
-          13,
-          14,
-          10,
-          9
-        ],
-        [
-          14,
-          15,
           1,
-          3
+          3,
+          11,
+          12
         ],
         [
-          15,
-          17,
           3,
-          2
+          2,
+          12,
+          16
+        ],
+        [
+          2,
+          4,
+          16,
+          13
+        ],
+        [
+          4,
+          10,
+          7,
+          8
+        ],
+        [
+          10,
+          6,
+          8,
+          11
         ]
       ],
       "final_correct": true,
@@ -371,32 +1200,32 @@
       "best_subset_concept_coverage": 1.0,
       "distinct_chunks_used": 12,
       "mean_subset_overlap": 0.12857142857142856,
-      "intra_subset_similarity": 0.48913231456349515,
-      "mean_chunk_distance": 0.5216519484917322,
-      "subset_construction_seconds": 0.0013601030004792847,
-      "draft_and_verification_seconds": 24.60233288500058
+      "intra_subset_similarity": 0.525617732323061,
+      "mean_chunk_distance": 0.5100896291230602,
+      "subset_construction_seconds": 0.0007375599998340476,
+      "draft_and_verification_seconds": 40.0245404519992
     },
     "baseline": {
-      "answer": "قرأ على الناظم ختمة كاملة برواية حفص الشيخ عبد الرازق السيد البكري.",
+      "answer": "الشيخ الذي قرأ على الناظم ختمة برواية حفص هو الشيخ عبد الرازق السيد البكري.",
       "correct": false,
       "answer_concept_recall": 0.0,
-      "seconds": 2.2142432119999285
+      "seconds": 1.9456576409975241
     },
     "llm_usage": {
       "draft_model": "qwen/qwen3.5-9b",
       "verifier_model": "qwen/qwen3.7-flash",
-      "question_tokens": 13,
-      "draft_openrouter_input": 15060,
-      "draft_openrouter_output": 427,
-      "draft_openrouter_cost": 0.00194665,
+      "question_tokens": 36,
+      "draft_openrouter_input": 15872,
+      "draft_openrouter_output": 783,
+      "draft_openrouter_cost": 0.00183187,
       "draft_openrouter_cost_provider_reported_calls": 6,
       "draft_openrouter_cost_estimated_calls": 0,
-      "verifier_openrouter_input": 4741,
-      "verifier_openrouter_output": 2148,
-      "verifier_openrouter_cost": 0.00042147,
-      "verifier_openrouter_cost_provider_reported_calls": 1,
+      "verifier_openrouter_input": 9745,
+      "verifier_openrouter_output": 3349,
+      "verifier_openrouter_cost": 0.0007277200000000001,
+      "verifier_openrouter_cost_provider_reported_calls": 2,
       "verifier_openrouter_cost_estimated_calls": 0,
-      "total_llm_cost_usd": 0.00236812
+      "total_llm_cost_usd": 0.00255959
     }
   },
   {
@@ -507,59 +1336,59 @@
         }
       },
       "cluster_sizes": {
-        "0": 13,
-        "1": 7
+        "0": 7,
+        "1": 13
       }
     },
     "speculative_rag": {
       "status": "ok",
       "answer": "التاريخ الهجري المذكور في ختام رسالة أبو حمزة هو الخميس ٢١ صفر ١٤٣٤.",
       "draft_answers": [
-        "لا يوجد ذكر لتاريخ هجري في ختام رسالة أبو حمزة في الوثائق المقدمة.",
-        "لا يمكن تحديد التاريخ الهجري المذكور في ختام رسالة أبو حمزة لأن الوثائق لا تحتوي على هذه المعلومة.",
-        "لا يمكن تحديد التاريخ الهجري المذكور في ختام رسالة أبو حمزة لأن الوثائق لا تحتوي على أي ذكر لرسالة أبو حمزة أو تاريخ هجري مرتبط بها.",
+        "التاريخ الهجري المذكور في ختام رسالة أبو حمزة هو ٢١ صفر ١٤٣٤.",
         "التاريخ الهجري المذكور في ختام رسالة أبو حمزة هو الخميس ٢١ صفر ١٤٣٤.",
-        "التاريخ الهجري المذكور في ختام رسالة أبو حمزة هو الخميس ٢١ صفر ١٤٣٤."
+        "The documents do not contain the Hijri date mentioned at the end of a letter by Abu Hamza.",
+        "The documents do not contain the Hijri date mentioned at the end of a letter by Abu Hamza.",
+        "The provided documents do not contain the Hijri date mentioned at the end of a letter by Abu Hamza."
       ],
       "verifier_scores": [
-        0.0,
-        0.0,
-        0.0,
         10.0,
-        10.0
+        10.0,
+        0.0,
+        0.0,
+        0.0
       ],
-      "best_draft_index": 3,
-      "verifier_decision": "Both candidates correctly identify the date as 'Thursday 21 Safar 1434' based on the source passage. However, Candidate 3 is better because its rationale quotes only the relevant Hijri date mentioned in the question ('الخميس ٢١ صفر ١٤٣٤'), whereas Candidate 4 includes the Gregorian date ('٣/ ١/ ٢٠١٣') which was not asked for and makes the evidence less specific to the query.",
+      "best_draft_index": 1,
+      "verifier_decision": "Candidate 1 provides a more complete answer by including the day of the week ('Thursday' / الخميس) which is explicitly mentioned in the source passage alongside the Hijri date. Candidate 0 omits this detail. Both correctly identify the core date (21 Safar 1434) and cite the correct source passage.",
       "subset_chunk_positions": [
         [
-          1,
-          9,
-          7,
-          13
-        ],
-        [
-          9,
-          8,
-          13,
-          15
-        ],
-        [
-          8,
-          4,
-          15,
-          11
-        ],
-        [
-          4,
-          5,
           2,
-          3
+          3,
+          8,
+          4
         ],
         [
-          5,
-          6,
           3,
+          6,
+          4,
           7
+        ],
+        [
+          6,
+          11,
+          7,
+          5
+        ],
+        [
+          11,
+          12,
+          1,
+          9
+        ],
+        [
+          12,
+          10,
+          9,
+          8
         ]
       ],
       "final_correct": true,
@@ -569,32 +1398,32 @@
       "best_subset_concept_coverage": 1.0,
       "distinct_chunks_used": 12,
       "mean_subset_overlap": 0.12857142857142856,
-      "intra_subset_similarity": 0.46249586283625316,
-      "mean_chunk_distance": 0.6282336413860321,
-      "subset_construction_seconds": 0.000691237999490113,
-      "draft_and_verification_seconds": 33.53692528399915
+      "intra_subset_similarity": 0.4709408854336632,
+      "mean_chunk_distance": 0.6220972623469408,
+      "subset_construction_seconds": 0.0006551170008606277,
+      "draft_and_verification_seconds": 27.411565580998285
     },
     "baseline": {
       "answer": "التاريخ الهجري المذكور في ختام رسالة أبو حمزة هو الخميس ٢١ صفر ١٤٣٤.",
       "correct": true,
       "answer_concept_recall": 1.0,
-      "seconds": 2.910203535999244
+      "seconds": 1.6381092620031268
     },
     "llm_usage": {
       "draft_model": "qwen/qwen3.5-9b",
       "verifier_model": "qwen/qwen3.7-flash",
-      "question_tokens": 13,
-      "draft_openrouter_input": 15055,
-      "draft_openrouter_output": 459,
-      "draft_openrouter_cost": 0.0016999800000000002,
+      "question_tokens": 32,
+      "draft_openrouter_input": 15675,
+      "draft_openrouter_output": 773,
+      "draft_openrouter_cost": 0.00274936,
       "draft_openrouter_cost_provider_reported_calls": 6,
       "draft_openrouter_cost_estimated_calls": 0,
-      "verifier_openrouter_input": 8961,
-      "verifier_openrouter_output": 2984,
-      "verifier_openrouter_cost": 0.00065675,
+      "verifier_openrouter_input": 9244,
+      "verifier_openrouter_output": 2601,
+      "verifier_openrouter_cost": 0.00061545,
       "verifier_openrouter_cost_provider_reported_calls": 2,
       "verifier_openrouter_cost_estimated_calls": 0,
-      "total_llm_cost_usd": 0.0023567300000000005
+      "total_llm_cost_usd": 0.00336481
     }
   },
   {
@@ -715,9 +1544,9 @@
       "draft_answers": [
         "الشخص الذي كتب حاشية المنظومة هو أبو حمزة غازي بن سالم أفلح.",
         "الشخص الذي كتب حاشية المنظومة هو أبو حمزة غازي بن سالم أفلح.",
-        "الشخص الذي كتب حاشية المنظومة هو الشيخ المقرئ محمد بن عيد الشعباني.",
-        "لا يمكن تحديد اسم الشخص الذي كتب حاشية المنظومة بناءً على الوثائق المقدمة، حيث تذكر الوثائق فقط اسم الناظم محمد بن عيد الشعباني دون ذكر اسم من كتب الحاشية.",
-        "لا يمكن تحديد الشخص الذي كتب حاشية المنظومة بناءً على الوثائق المقدمة، لأنها لا تذكر هذا الاسم."
+        "The documents do not contain the name of the person who wrote the commentary on the poem.",
+        "The provided documents do not contain information about the person who wrote the commentary for the poem.",
+        "The documents do not contain information about the person who wrote the commentary for the poem."
       ],
       "verifier_scores": [
         10.0,
@@ -727,7 +1556,7 @@
         0.0
       ],
       "best_draft_index": 0,
-      "verifier_decision": "Both candidates provide the correct answer based on the source text. Candidate 0 is selected as the winner because its cited source passage index [1] directly contains the explicit statement 'وكتبه أبو حمزة غازي بن سالم أفلح' (And he wrote it: Abu Hamza Ghazi bin Salem Afleh), providing the most direct and precise evidence for the claim.",
+      "verifier_decision": "Both candidates provide the correct answer and cite the same supporting passage (Index 1). However, Candidate 0 is preferred because its 'source_passage_indexes' list ([0, 1, 2, 3]) accurately reflects the provided source passages containing relevant information (such as the introduction to the commentary in Passage 0), whereas Candidate 1 includes irrelevant passages (Indexes 4 and 5) that do not contain information about the author of the commentary.",
       "subset_chunk_positions": [
         [
           1,
@@ -749,12 +1578,12 @@
         ],
         [
           4,
-          6,
+          5,
           8,
           9
         ],
         [
-          6,
+          5,
           11,
           9,
           12
@@ -768,31 +1597,860 @@
       "distinct_chunks_used": 12,
       "mean_subset_overlap": 0.12857142857142856,
       "intra_subset_similarity": 0.502817912153916,
-      "mean_chunk_distance": 0.6150836447874705,
-      "subset_construction_seconds": 0.0006562609996763058,
-      "draft_and_verification_seconds": 29.88094238099984
+      "mean_chunk_distance": 0.6149103577128116,
+      "subset_construction_seconds": 0.0007168910015025176,
+      "draft_and_verification_seconds": 35.90964745100064
     },
     "baseline": {
       "answer": "الشخص الذي كتب حاشية المنظومة هو أبو حمزة غازي بن سالم أفلح.",
       "correct": true,
       "answer_concept_recall": 1.0,
-      "seconds": 2.3519584960013162
+      "seconds": 1.6369179409994103
+    },
+    "llm_usage": {
+      "draft_model": "qwen/qwen3.5-9b",
+      "verifier_model": "qwen/qwen3.7-flash",
+      "question_tokens": 26,
+      "draft_openrouter_input": 15389,
+      "draft_openrouter_output": 591,
+      "draft_openrouter_cost": 0.00178532,
+      "draft_openrouter_cost_provider_reported_calls": 6,
+      "draft_openrouter_cost_estimated_calls": 0,
+      "verifier_openrouter_input": 8967,
+      "verifier_openrouter_output": 3300,
+      "verifier_openrouter_cost": 0.00069801,
+      "verifier_openrouter_cost_provider_reported_calls": 2,
+      "verifier_openrouter_cost_estimated_calls": 0,
+      "total_llm_cost_usd": 0.0024833299999999997
+    }
+  },
+  {
+    "id": "AR01-EN",
+    "question": "What is the title of the book this text is about?",
+    "level": "easy",
+    "topic": "Book title",
+    "ground_truth": "Tuhfat al-Awlad fi Tawhid Rabb al-'Ibad (The Children's Gift on the Oneness of the Lord of the Servants)",
+    "source": "book_1038-train-00000-of-00001.parquet",
+    "language": "en",
+    "doc_language": "ar",
+    "cross_language": true,
+    "draft_model": "qwen/qwen3.5-9b",
+    "verifier_model": "qwen/qwen3.7-flash",
+    "status": "ok",
+    "retrieval": {
+      "retrieved_chunks": 20,
+      "answer_bearing_chunk_found": true,
+      "first_answer_bearing_rank": 4,
+      "reciprocal_rank": 0.25,
+      "rank_to_full_coverage": 4,
+      "n_concept_groups": 2,
+      "missing_concepts": [],
+      "chunk_concept_matches": [
+        1,
+        1,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        1,
+        2,
+        0,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "group_labels": [
+        "تحفة الأولاد",
+        "توحيد رب العباد"
+      ],
+      "chunk_groups_found": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [],
+        [],
+        [],
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "at_k": {
+        "1": {
+          "hit": false,
+          "concept_hit": false,
+          "recall": 0.5,
+          "precision": 1.0,
+          "ndcg": 0.5
+        },
+        "3": {
+          "hit": false,
+          "concept_hit": false,
+          "recall": 0.5,
+          "precision": 0.6666666666666666,
+          "ndcg": 0.38268031849431083
+        },
+        "5": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.8,
+          "ndcg": 0.5538466623591201
+        },
+        "10": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.6,
+          "ndcg": 0.5483608871965471
+        },
+        "20": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.45,
+          "ndcg": 0.7570733972998337
+        }
+      },
+      "cluster_sizes": {
+        "0": 11,
+        "1": 9
+      }
+    },
+    "speculative_rag": {
+      "status": "ok",
+      "answer": "The title of the book this text is about is 'Tuhfat al-Awlad fi Tawhid Rabb al-Ibad' (Gift of the Children in the Tawhid of the Lord of the Servants).",
+      "draft_answers": [
+        "The title of the book is 'Tuhfat al-Awlad' (Gift of the Children).",
+        "The title of the book is \"تحفة الأولاد في توحيد رب العباد\" (Tuhfat al-Awlad fi Tawhid Rabb al-Abd), written by Abu Hamza Ghazi bin Salem Al-Falah.",
+        "The title of the book this text is about is 'Tuhfat al-Awlad fi Tawhid Rabb al-Ibad' (Gift of the Children in the Tawhid of the Lord of the Servants).",
+        "The title of the book this text is about is 'رسم الوداد في إيضاح تحفة الأولاد في توحيد رب العباد'.",
+        "The title of the book is a poem containing the summary of the creed of Ahl al-Sunnah and the Jama'ah in Tawhid."
+      ],
+      "verifier_scores": [
+        6.0,
+        8.0,
+        10.0,
+        4.0,
+        2.0
+      ],
+      "best_draft_index": 2,
+      "verifier_decision": "No tie: selected the uniquely highest-scoring draft.",
+      "subset_chunk_positions": [
+        [
+          1,
+          2,
+          16,
+          13
+        ],
+        [
+          2,
+          4,
+          13,
+          12
+        ],
+        [
+          4,
+          3,
+          12,
+          8
+        ],
+        [
+          3,
+          9,
+          5,
+          7
+        ],
+        [
+          9,
+          6,
+          7,
+          16
+        ]
+      ],
+      "final_correct": true,
+      "oracle_draft_correct": true,
+      "subset_hit": true,
+      "answer_concept_recall": 1.0,
+      "best_subset_concept_coverage": 1.0,
+      "distinct_chunks_used": 12,
+      "mean_subset_overlap": 0.12857142857142856,
+      "intra_subset_similarity": 0.5482994785441183,
+      "mean_chunk_distance": 0.6435010123914238,
+      "subset_construction_seconds": 0.0013837839978805277,
+      "draft_and_verification_seconds": 27.9565256829992
+    },
+    "baseline": {
+      "answer": "The title of the book this text is about is Tuhfat al-Awlad fi Tawhid Rabb al-Abad (تحفة الأولاد في توحيد رب العباد).",
+      "correct": false,
+      "answer_concept_recall": 0.5,
+      "seconds": 3.8812806729984004
+    },
+    "llm_usage": {
+      "draft_model": "qwen/qwen3.5-9b",
+      "verifier_model": "qwen/qwen3.7-flash",
+      "question_tokens": 12,
+      "draft_openrouter_input": 15783,
+      "draft_openrouter_output": 1144,
+      "draft_openrouter_cost": 0.00210484,
+      "draft_openrouter_cost_provider_reported_calls": 6,
+      "draft_openrouter_cost_estimated_calls": 0,
+      "verifier_openrouter_input": 4990,
+      "verifier_openrouter_output": 2810,
+      "verifier_openrouter_cost": 0.000515,
+      "verifier_openrouter_cost_provider_reported_calls": 1,
+      "verifier_openrouter_cost_estimated_calls": 0,
+      "total_llm_cost_usd": 0.00261984
+    }
+  },
+  {
+    "id": "AR02-EN",
+    "question": "What is the name of the poet (the nazim) mentioned in the biography of the nazim?",
+    "level": "easy",
+    "topic": "Author name",
+    "ground_truth": "Muhammad ibn Eid al-Shaabani",
+    "source": "book_1038-train-00000-of-00001.parquet",
+    "language": "en",
+    "doc_language": "ar",
+    "cross_language": true,
+    "draft_model": "qwen/qwen3.5-9b",
+    "verifier_model": "qwen/qwen3.7-flash",
+    "status": "ok",
+    "retrieval": {
+      "retrieved_chunks": 20,
+      "answer_bearing_chunk_found": true,
+      "first_answer_bearing_rank": 1,
+      "reciprocal_rank": 1.0,
+      "rank_to_full_coverage": 1,
+      "n_concept_groups": 1,
+      "missing_concepts": [],
+      "chunk_concept_matches": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "group_labels": [
+        "محمد بن عيد الشعباني"
+      ],
+      "chunk_groups_found": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          1
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "at_k": {
+        "1": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "ndcg": 1.0
+        },
+        "3": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "ndcg": 1.0
+        },
+        "5": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.6,
+          "ndcg": 0.8318724637288826
+        },
+        "10": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.4,
+          "ndcg": 0.9447176050778178
+        },
+        "20": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.2,
+          "ndcg": 0.9447176050778178
+        }
+      },
+      "cluster_sizes": {
+        "0": 8,
+        "1": 12
+      }
+    },
+    "speculative_rag": {
+      "status": "ok",
+      "answer": "The name of the poet mentioned in the biography is Muhammad bin Eid al-Sha'bani.",
+      "draft_answers": [
+        "The name of the poet mentioned in the biography is Sheikh Muqri Muhammad bin Abdul Aziz bin Eid bin Mahmoud bin Shaaban, known as Muhammad bin Eid al-Shaibani.",
+        "The name of the poet mentioned in the biography is Muhammad bin Eid al-Sha'bani.",
+        "The name of the poet (nazim) mentioned in the biography is Muhammad bin Eid al-Sha'bani.",
+        "The name of the poet (the nazim) mentioned in the biography is Muhammad bin Eid Al-Sha'abani.",
+        "The poet (nazim) of the poem 'Tuhfat al-Awlad fi Tawhid Rabb al-Ibad' is Abu Hamza Ghazi bin Salem Aflah, as indicated by the list of his works which includes this poem."
+      ],
+      "verifier_scores": [
+        1.0,
+        10.0,
+        10.0,
+        10.0,
+        0.0
+      ],
+      "best_draft_index": 1,
+      "verifier_decision": "Candidate 1 is the winner because its cited evidence passages (indexes 1 and 4) directly contain the biographical text identifying the poet as 'Muhammad bin Eid al-Sha'bani'. Candidate 2 cites index 4 but also includes index 6, which discusses a different topic (naming conventions/Abu Hakim), making its citation less precise. Candidate 3 cites index 9, which contains a footnote about tribal names, not the poet's biography.",
+      "subset_chunk_positions": [
+        [
+          1,
+          2,
+          4,
+          7
+        ],
+        [
+          2,
+          10,
+          7,
+          16
+        ],
+        [
+          10,
+          5,
+          16,
+          11
+        ],
+        [
+          5,
+          12,
+          3,
+          8
+        ],
+        [
+          12,
+          19,
+          8,
+          4
+        ]
+      ],
+      "final_correct": true,
+      "oracle_draft_correct": true,
+      "subset_hit": true,
+      "answer_concept_recall": 1.0,
+      "best_subset_concept_coverage": 1.0,
+      "distinct_chunks_used": 12,
+      "mean_subset_overlap": 0.12857142857142856,
+      "intra_subset_similarity": 0.5497023675358971,
+      "mean_chunk_distance": 0.6254235691114528,
+      "subset_construction_seconds": 0.0007293580019904766,
+      "draft_and_verification_seconds": 55.053237148000335
+    },
+    "baseline": {
+      "answer": "The name of the poet (the nazim) is Sheikh Qari Muhammad bin Abdul Aziz bin Eid bin Mahmoud bin Shaban, known as Muhammad bin Eid al-Sha'bani.",
+      "correct": true,
+      "answer_concept_recall": 1.0,
+      "seconds": 2.3548074620011903
+    },
+    "llm_usage": {
+      "draft_model": "qwen/qwen3.5-9b",
+      "verifier_model": "qwen/qwen3.7-flash",
+      "question_tokens": 21,
+      "draft_openrouter_input": 15760,
+      "draft_openrouter_output": 723,
+      "draft_openrouter_cost": 0.002210305,
+      "draft_openrouter_cost_provider_reported_calls": 6,
+      "draft_openrouter_cost_estimated_calls": 0,
+      "verifier_openrouter_input": 9575,
+      "verifier_openrouter_output": 5625,
+      "verifier_openrouter_cost": 0.0010184999999999999,
+      "verifier_openrouter_cost_provider_reported_calls": 2,
+      "verifier_openrouter_cost_estimated_calls": 0,
+      "total_llm_cost_usd": 0.003228805
+    }
+  },
+  {
+    "id": "AR03-EN",
+    "question": "In which village was the nazim born?",
+    "level": "medium",
+    "topic": "Place of birth",
+    "ground_truth": "A village in the Egyptian countryside belonging to the city of Banha in Qalyubia Governorate",
+    "source": "book_1038-train-00000-of-00001.parquet",
+    "language": "en",
+    "doc_language": "ar",
+    "cross_language": true,
+    "draft_model": "qwen/qwen3.5-9b",
+    "verifier_model": "qwen/qwen3.7-flash",
+    "status": "ok",
+    "retrieval": {
+      "retrieved_chunks": 20,
+      "answer_bearing_chunk_found": true,
+      "first_answer_bearing_rank": 1,
+      "reciprocal_rank": 1.0,
+      "rank_to_full_coverage": 1,
+      "n_concept_groups": 2,
+      "missing_concepts": [],
+      "chunk_concept_matches": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "group_labels": [
+        "قرية من قرى الريف المصري",
+        "بنها بمحافظة القليوبية"
+      ],
+      "chunk_groups_found": [
+        [
+          1,
+          2
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "at_k": {
+        "1": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "ndcg": 1.0
+        },
+        "3": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "ndcg": 1.0
+        },
+        "5": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.2,
+          "ndcg": 1.0
+        },
+        "10": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.1,
+          "ndcg": 1.0
+        },
+        "20": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.05,
+          "ndcg": 1.0
+        }
+      },
+      "cluster_sizes": {
+        "0": 12,
+        "1": 8
+      }
+    },
+    "speculative_rag": {
+      "status": "ok",
+      "answer": "The nazim was born in a village in the Egyptian countryside belonging to the city of Benha in the Qalyubia Governorate.",
+      "draft_answers": [
+        "The provided documents do not contain information about the village where the nazim was born.",
+        "The documents do not contain information about the village where the nazim was born.",
+        "The documents do not contain information about the village where the nazim was born.",
+        "The nazim was born in a village in the Egyptian countryside belonging to the city of Benha in the Qalyubia Governorate.",
+        "The documents do not contain information about the village where the nazim was born."
+      ],
+      "verifier_scores": [
+        0.0,
+        0.0,
+        0.0,
+        10.0,
+        0.0
+      ],
+      "best_draft_index": 3,
+      "verifier_decision": "No tie: selected the uniquely highest-scoring draft.",
+      "subset_chunk_positions": [
+        [
+          2,
+          3,
+          5,
+          15
+        ],
+        [
+          3,
+          7,
+          15,
+          10
+        ],
+        [
+          7,
+          9,
+          10,
+          4
+        ],
+        [
+          9,
+          12,
+          1,
+          6
+        ],
+        [
+          12,
+          20,
+          6,
+          5
+        ]
+      ],
+      "final_correct": true,
+      "oracle_draft_correct": true,
+      "subset_hit": true,
+      "answer_concept_recall": 1.0,
+      "best_subset_concept_coverage": 1.0,
+      "distinct_chunks_used": 12,
+      "mean_subset_overlap": 0.12857142857142856,
+      "intra_subset_similarity": 0.5039905175750488,
+      "mean_chunk_distance": 0.7097918996847058,
+      "subset_construction_seconds": 0.0007950319995870814,
+      "draft_and_verification_seconds": 39.59807188400009
+    },
+    "baseline": {
+      "answer": "The nazim was born in a village in the Egyptian countryside belonging to the city of Benha in the Qalyubia Governorate.",
+      "correct": true,
+      "answer_concept_recall": 1.0,
+      "seconds": 1.3898556870008179
     },
     "llm_usage": {
       "draft_model": "qwen/qwen3.5-9b",
       "verifier_model": "qwen/qwen3.7-flash",
       "question_tokens": 9,
-      "draft_openrouter_input": 14735,
-      "draft_openrouter_output": 422,
-      "draft_openrouter_cost": 0.0019174500000000002,
+      "draft_openrouter_input": 16158,
+      "draft_openrouter_output": 650,
+      "draft_openrouter_cost": 0.00243069,
       "draft_openrouter_cost_provider_reported_calls": 6,
       "draft_openrouter_cost_estimated_calls": 0,
-      "verifier_openrouter_input": 8723,
-      "verifier_openrouter_output": 2706,
-      "verifier_openrouter_cost": 0.00061347,
-      "verifier_openrouter_cost_provider_reported_calls": 2,
+      "verifier_openrouter_input": 5030,
+      "verifier_openrouter_output": 4189,
+      "verifier_openrouter_cost": 0.00069547,
+      "verifier_openrouter_cost_provider_reported_calls": 1,
       "verifier_openrouter_cost_estimated_calls": 0,
-      "total_llm_cost_usd": 0.0025309200000000003
+      "total_llm_cost_usd": 0.0031261600000000002
+    }
+  },
+  {
+    "id": "AR04-EN",
+    "question": "By what well-known name, including his attributed lineage, is the nazim known?",
+    "level": "medium",
+    "topic": "Name and lineage",
+    "ground_truth": "Muhammad ibn Eid al-Shaabani",
+    "source": "book_1038-train-00000-of-00001.parquet",
+    "language": "en",
+    "doc_language": "ar",
+    "cross_language": true,
+    "draft_model": "qwen/qwen3.5-9b",
+    "verifier_model": "qwen/qwen3.7-flash",
+    "status": "ok",
+    "retrieval": {
+      "retrieved_chunks": 20,
+      "answer_bearing_chunk_found": true,
+      "first_answer_bearing_rank": 1,
+      "reciprocal_rank": 1.0,
+      "rank_to_full_coverage": 1,
+      "n_concept_groups": 1,
+      "missing_concepts": [],
+      "chunk_concept_matches": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "group_labels": [
+        "محمد بن عيد الشعباني"
+      ],
+      "chunk_groups_found": [
+        [
+          1
+        ],
+        [],
+        [],
+        [
+          1
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          1
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          1
+        ]
+      ],
+      "at_k": {
+        "1": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 1.0,
+          "ndcg": 1.0
+        },
+        "3": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "ndcg": 0.46927872602275644
+        },
+        "5": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.4,
+          "ndcg": 0.5585075862632192
+        },
+        "10": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.3,
+          "ndcg": 0.6713527276121545
+        },
+        "20": {
+          "hit": true,
+          "concept_hit": true,
+          "recall": 1.0,
+          "precision": 0.2,
+          "ndcg": 0.7602306506801852
+        }
+      },
+      "cluster_sizes": {
+        "0": 10,
+        "1": 10
+      }
+    },
+    "speculative_rag": {
+      "status": "ok",
+      "answer": "The nazim is known by the well-known name Muhammad bin Eid al-Sha'bani.",
+      "draft_answers": [
+        "The nazim is known by the well-known name Muhammad bin Eid al-Sha'bani, and his attributed lineage is Muhammad bin Abdul Aziz bin Eid bin Mahmoud bin Shaaban.",
+        "The nazim is known by the well-known name Muhammad bin Eid al-Sha'bani.",
+        "The nazim is known by the well-known name Muhammad bin Eid al-Shu'abani.",
+        "The provided documents do not contain information about the well-known name or attributed lineage of a nazim.",
+        "The documents do not contain information about a nazim or his attributed lineage."
+      ],
+      "verifier_scores": [
+        8.0,
+        10.0,
+        9.0,
+        0.0,
+        0.0
+      ],
+      "best_draft_index": 1,
+      "verifier_decision": "No tie: selected the uniquely highest-scoring draft.",
+      "subset_chunk_positions": [
+        [
+          1,
+          10,
+          6,
+          11
+        ],
+        [
+          10,
+          4,
+          11,
+          19
+        ],
+        [
+          4,
+          3,
+          19,
+          8
+        ],
+        [
+          3,
+          18,
+          2,
+          5
+        ],
+        [
+          18,
+          12,
+          5,
+          6
+        ]
+      ],
+      "final_correct": true,
+      "oracle_draft_correct": true,
+      "subset_hit": true,
+      "answer_concept_recall": 1.0,
+      "best_subset_concept_coverage": 1.0,
+      "distinct_chunks_used": 12,
+      "mean_subset_overlap": 0.12857142857142856,
+      "intra_subset_similarity": 0.5361349369333783,
+      "mean_chunk_distance": 0.5787107455152186,
+      "subset_construction_seconds": 0.0007100540024111979,
+      "draft_and_verification_seconds": 24.027172555997822
+    },
+    "baseline": {
+      "answer": "The nazim is known by the well-known name Muhammad bin Eid al-Sha'bani, and his attributed lineage is Muhammad bin Abdul Aziz bin Eid bin Mahmoud bin Shaaban.",
+      "correct": true,
+      "answer_concept_recall": 1.0,
+      "seconds": 1.8146663590014214
+    },
+    "llm_usage": {
+      "draft_model": "qwen/qwen3.5-9b",
+      "verifier_model": "qwen/qwen3.7-flash",
+      "question_tokens": 17,
+      "draft_openrouter_input": 15123,
+      "draft_openrouter_output": 673,
+      "draft_openrouter_cost": 0.002005025,
+      "draft_openrouter_cost_provider_reported_calls": 6,
+      "draft_openrouter_cost_estimated_calls": 0,
+      "verifier_openrouter_input": 4719,
+      "verifier_openrouter_output": 2008,
+      "verifier_openrouter_cost": 0.00040261,
+      "verifier_openrouter_cost_provider_reported_calls": 1,
+      "verifier_openrouter_cost_estimated_calls": 0,
+      "total_llm_cost_usd": 0.002407635
     }
   },
   {
@@ -811,9 +2469,9 @@
     "retrieval": {
       "retrieved_chunks": 20,
       "answer_bearing_chunk_found": true,
-      "first_answer_bearing_rank": 10,
-      "reciprocal_rank": 0.1,
-      "rank_to_full_coverage": 10,
+      "first_answer_bearing_rank": 9,
+      "reciprocal_rank": 0.1111111111111111,
+      "rank_to_full_coverage": 9,
       "n_concept_groups": 3,
       "missing_concepts": [],
       "chunk_concept_matches": [
@@ -825,8 +2483,8 @@
         0,
         0,
         0,
-        0,
         3,
+        0,
         0,
         0,
         0,
@@ -852,12 +2510,12 @@
         [],
         [],
         [],
-        [],
         [
           1,
           2,
           3
         ],
+        [],
         [],
         [],
         [],
@@ -896,37 +2554,37 @@
           "concept_hit": true,
           "recall": 1.0,
           "precision": 0.1,
-          "ndcg": 0.2890648263178879
+          "ndcg": 0.3010299956639812
         },
         "20": {
           "hit": true,
           "concept_hit": true,
           "recall": 1.0,
           "precision": 0.05,
-          "ndcg": 0.2890648263178879
+          "ndcg": 0.3010299956639812
         }
       },
       "cluster_sizes": {
-        "0": 6,
-        "1": 14
+        "0": 7,
+        "1": 13
       }
     },
     "speculative_rag": {
       "status": "ok",
-      "answer": "According to the introduction of the text, the first obligation upon servants is the knowledge of the Most Merciful through Tawhid.",
+      "answer": "According to the introduction of the text, the first obligation upon servants is the knowledge of the Merciful through Tawhid.",
       "draft_answers": [
-        "According to the introduction of the text, the first obligation upon servants is the knowledge of the Most Merciful through Tawhid.",
+        "According to the introduction of the text, the first obligation upon servants is the knowledge of the Merciful through Tawhid.",
         "According to the introduction of the text, the first obligation upon servants is Tawhid (the Oneness of God).",
-        "According to the introduction of the text, the first obligation upon servants is to know God and act upon that knowledge.",
-        "According to the introduction of the text, the first obligation upon servants is to know God and act upon that knowledge.",
-        "According to the introduction of the text, the first obligation upon all servants is Tawhid (the Oneness of God)."
+        "According to the introduction, the first obligation upon servants is to know God by His divinity, lordship, names, attributes, and unity, and to act upon this knowledge.",
+        "According to the introduction, the first obligation upon servants is to know God and act upon that knowledge.",
+        "According to the introduction of the text, the first obligation upon all servants is Tawhid (the Oneness of God), which is described as the greatest obligation."
       ],
       "verifier_scores": [
         10.0,
         9.0,
         8.0,
-        8.0,
-        9.0
+        7.0,
+        6.0
       ],
       "best_draft_index": 0,
       "verifier_decision": "No tie: selected the uniquely highest-scoring draft.",
@@ -939,62 +2597,62 @@
         ],
         [
           2,
-          4,
+          3,
           15,
           5
         ],
         [
-          4,
-          10,
+          3,
+          9,
           5,
           14
         ],
         [
-          10,
+          9,
           8,
-          3,
+          4,
           6
         ],
         [
           8,
-          18,
+          17,
           6,
           7
         ]
       ],
       "final_correct": false,
-      "oracle_draft_correct": false,
+      "oracle_draft_correct": true,
       "subset_hit": true,
       "answer_concept_recall": 0.0,
       "best_subset_concept_coverage": 1.0,
       "distinct_chunks_used": 12,
       "mean_subset_overlap": 0.12857142857142856,
       "intra_subset_similarity": 0.5747492619585202,
-      "mean_chunk_distance": 0.5336624731620153,
-      "subset_construction_seconds": 0.000613071000771015,
-      "draft_and_verification_seconds": 26.709820224001305
+      "mean_chunk_distance": 0.5320747048210127,
+      "subset_construction_seconds": 0.0007676330023969058,
+      "draft_and_verification_seconds": 30.900909506999596
     },
     "baseline": {
-      "answer": "According to the introduction of the text, the first obligation upon servants is Tawhid (the Oneness of Allah).",
+      "answer": "According to the introduction of the text, the first obligation upon servants is the knowledge of the Most Merciful through Tawhid.",
       "correct": false,
       "answer_concept_recall": 0.0,
-      "seconds": 2.5750128509989736
+      "seconds": 2.632662171999982
     },
     "llm_usage": {
       "draft_model": "qwen/qwen3.5-9b",
       "verifier_model": "qwen/qwen3.7-flash",
-      "question_tokens": 22,
-      "draft_openrouter_input": 16628,
-      "draft_openrouter_output": 424,
-      "draft_openrouter_cost": 0.0020158299999999997,
+      "question_tokens": 16,
+      "draft_openrouter_input": 17086,
+      "draft_openrouter_output": 819,
+      "draft_openrouter_cost": 0.00244759,
       "draft_openrouter_cost_provider_reported_calls": 6,
       "draft_openrouter_cost_estimated_calls": 0,
-      "verifier_openrouter_input": 4936,
-      "verifier_openrouter_output": 2761,
-      "verifier_openrouter_cost": 0.00050701,
+      "verifier_openrouter_input": 5111,
+      "verifier_openrouter_output": 3219,
+      "verifier_openrouter_cost": 0.0005718,
       "verifier_openrouter_cost_provider_reported_calls": 1,
       "verifier_openrouter_cost_estimated_calls": 0,
-      "total_llm_cost_usd": 0.0025228399999999997
+      "total_llm_cost_usd": 0.00301939
     }
   },
   {
@@ -1111,23 +2769,23 @@
     },
     "speculative_rag": {
       "status": "ok",
-      "answer": "The nazim completed a full recitation of the Quran in the narration of Hafs with Sheikh Ahmad Hamid Al-Taymeem, who he read from on a complete khutma.",
+      "answer": "The sheikh with whom the nazim completed a full recitation of the Quran in the narration of Hafs was Sheikh Abdul Razzaq Al-Sayyid Al-Bakri.",
       "draft_answers": [
-        "The nazim completed a full recitation of the Quran in the narration of Hafs with Sheikh Abdul Aziz Abdul Hafiz.",
-        "The nazim completed a full recitation of the Quran in the narration of Hafs with Sheikh Ahmad Hamid Al-Taymeem, who he read from on a complete khutma.",
-        "The nazim completed a full recitation of the Quran in the narration of Hafs with Sheikh Abdul Razzaq Al-Sayyid Al-Bakri, who then authorized him for reading on Sheikh Abdul Monem Mustafa Al-Ashmuni about Sheikh Al-Zayat.",
-        "The documents do not mention the name of the sheikh with whom the nazim completed a full recitation of the Quran in the narration of Hafs.",
-        "The provided documents do not contain the answer to the question regarding the sheikh with whom the nazim completed a full recitation of the Quran in the narration of Hafs."
+        "The nazim completed a full recitation of the Quran in the narration of Hafs with Sheikh Abdul Razzaq Al-Sayyid Al-Bakri.",
+        "The documents do not contain the name of the sheikh with whom the nazim completed a full recitation of the Quran in the narration of Hafs.",
+        "The sheikh with whom the nazim completed a full recitation of the Quran in the narration of Hafs was Sheikh Ahmad Hamid Al-Taymeem.",
+        "The sheikh with whom the nazim completed a full recitation of the Quran in the narration of Hafs was Sheikh Abdul Razzaq Al-Sayyid Al-Bakri.",
+        "The provided documents do not contain information about a sheikh with whom the nazim completed a full recitation of the Quran in the narration of Hafs."
       ],
       "verifier_scores": [
-        3.0,
         10.0,
-        8.0,
         0.0,
+        0.0,
+        10.0,
         0.0
       ],
-      "best_draft_index": 1,
-      "verifier_decision": "No tie: selected the uniquely highest-scoring draft.",
+      "best_draft_index": 3,
+      "verifier_decision": "Both candidates correctly identify Sheikh Abdul Razzaq Al-Sayyid Al-Bakri based on Source Passage 6. However, Candidate 3 is superior because it cites the correct source passage index ([6]) in its evidence field, whereas Candidate 0 incorrectly lists indices [0, 1, 2, 3] for its evidence, which do not contain the relevant information about the Nazim's recitation with this specific Sheikh.",
       "subset_chunk_positions": [
         [
           1,
@@ -1137,25 +2795,25 @@
         ],
         [
           2,
-          3,
+          5,
           11,
           14
         ],
         [
+          5,
           3,
-          4,
           14,
           18
         ],
         [
+          3,
           4,
-          9,
           7,
           8
         ],
         [
-          9,
-          12,
+          4,
+          10,
           8,
           13
         ]
@@ -1163,36 +2821,36 @@
       "final_correct": false,
       "oracle_draft_correct": false,
       "subset_hit": true,
-      "answer_concept_recall": 0.6666666666666666,
+      "answer_concept_recall": 0.0,
       "best_subset_concept_coverage": 1.0,
       "distinct_chunks_used": 12,
       "mean_subset_overlap": 0.12857142857142856,
-      "intra_subset_similarity": 0.5378787522425303,
-      "mean_chunk_distance": 0.525277629494667,
-      "subset_construction_seconds": 0.000616825000179233,
-      "draft_and_verification_seconds": 19.145769650000148
+      "intra_subset_similarity": 0.5320303574469484,
+      "mean_chunk_distance": 0.5212527957743697,
+      "subset_construction_seconds": 0.000757449000957422,
+      "draft_and_verification_seconds": 41.444960127999366
     },
     "baseline": {
-      "answer": "The nazim completed a full recitation of the Quran in the narration of Hafs with Sheikh Abdul Razzaq Al-Sayyid Al-Bakri.",
+      "answer": "The sheikh with whom the nazim completed a full recitation of the Quran in the narration of Hafs was Sheikh Abdul Razzaq Al-Sayyid Al-Bakri.",
       "correct": false,
       "answer_concept_recall": 0.0,
-      "seconds": 2.672634697999456
+      "seconds": 1.7422441369999433
     },
     "llm_usage": {
       "draft_model": "qwen/qwen3.5-9b",
       "verifier_model": "qwen/qwen3.7-flash",
-      "question_tokens": 27,
-      "draft_openrouter_input": 14981,
-      "draft_openrouter_output": 513,
-      "draft_openrouter_cost": 0.0017471700000000001,
+      "question_tokens": 25,
+      "draft_openrouter_input": 15691,
+      "draft_openrouter_output": 898,
+      "draft_openrouter_cost": 0.00236336,
       "draft_openrouter_cost_provider_reported_calls": 6,
       "draft_openrouter_cost_estimated_calls": 0,
-      "verifier_openrouter_input": 4650,
-      "verifier_openrouter_output": 1861,
-      "verifier_openrouter_cost": 0.00038143,
-      "verifier_openrouter_cost_provider_reported_calls": 1,
+      "verifier_openrouter_input": 9727,
+      "verifier_openrouter_output": 3890,
+      "verifier_openrouter_cost": 0.00079751,
+      "verifier_openrouter_cost_provider_reported_calls": 2,
       "verifier_openrouter_cost_estimated_calls": 0,
-      "total_llm_cost_usd": 0.0021286
+      "total_llm_cost_usd": 0.00316087
     }
   },
   {
@@ -1303,59 +2961,59 @@
         }
       },
       "cluster_sizes": {
-        "0": 14,
-        "1": 6
+        "0": 6,
+        "1": 14
       }
     },
     "speculative_rag": {
       "status": "ok",
-      "answer": "The Hijri date mentioned at the end of Abu Hamza's message is Thursday, 21 Safar 1434.",
+      "answer": "The Hijri date mentioned at the end of Abu Hamza's message is 21 Safar 1434.",
       "draft_answers": [
-        "The provided documents do not contain the Hijri date mentioned at the end of Abu Hamza's message.",
-        "The documents do not mention the Hijri date at the end of Abu Hamza's message.",
-        "The provided documents do not mention a Hijri date at the end of Abu Hamza's message.",
-        "The Hijri date mentioned at the end of Abu Hamza's message is Thursday, 21 Safar 1434.",
-        "The Hijri date mentioned at the end of Abu Hamza's message is Thursday, 21 Safar 1434."
+        "The Hijri date mentioned at the end of Abu Hamza's message is 21 Safar 1434.",
+        "The Hijri date mentioned at the end of Abu Hamza's message is 21 Safar 1434.",
+        "The documents do not contain any mention of a message from Abu Hamza or a Hijri date associated with it.",
+        "The provided documents do not contain any mention of Abu Hamza or a Hijri date associated with his message.",
+        "The documents do not contain information about a Hijri date mentioned at the end of Abu Hamza's message."
       ],
       "verifier_scores": [
-        0.0,
-        0.0,
-        0.0,
         10.0,
-        10.0
+        10.0,
+        0.0,
+        0.0,
+        0.0
       ],
-      "best_draft_index": 3,
-      "verifier_decision": "Both candidates provide the correct Hijri date (Thursday, 21 Safar 1434) supported by the source text. Candidate 3 is selected as the winner because its cited source passage index [6] corresponds to the specific row containing the signature and date ('كتبه أبو حمزة غازي بن سالم أفلح الخميس ٢١ صفر ١٤٣٤'), whereas Candidate 4 cites index [8], which contains a list of publications and does not contain the date information.",
+      "best_draft_index": 0,
+      "verifier_decision": "Both candidates provide the correct answer (21 Safar 1434) and cite the same supporting passage ([Row 4]). However, Candidate 0 is preferred because its rationale explicitly quotes the specific date ('21 Safar 1434') found in the evidence, whereas Candidate 1's rationale is vague and does not reference the specific content of the evidence.",
       "subset_chunk_positions": [
         [
-          1,
-          3,
-          8,
-          20
-        ],
-        [
-          3,
-          4,
-          20,
-          16
-        ],
-        [
-          4,
-          5,
-          16,
-          18
-        ],
-        [
-          5,
-          12,
           2,
-          6
+          6,
+          4,
+          5
         ],
         [
-          12,
-          11,
           6,
-          8
+          8,
+          5,
+          14
+        ],
+        [
+          8,
+          17,
+          14,
+          13
+        ],
+        [
+          17,
+          18,
+          1,
+          3
+        ],
+        [
+          18,
+          20,
+          3,
+          4
         ]
       ],
       "final_correct": true,
@@ -1365,32 +3023,32 @@
       "best_subset_concept_coverage": 1.0,
       "distinct_chunks_used": 12,
       "mean_subset_overlap": 0.12857142857142856,
-      "intra_subset_similarity": 0.5154417581974714,
-      "mean_chunk_distance": 0.6141562958558401,
-      "subset_construction_seconds": 0.000722065000445582,
-      "draft_and_verification_seconds": 36.10400064299938
+      "intra_subset_similarity": 0.5134852866266941,
+      "mean_chunk_distance": 0.6173369540155235,
+      "subset_construction_seconds": 0.0007569759982288815,
+      "draft_and_verification_seconds": 57.3087227549986
     },
     "baseline": {
-      "answer": "The Hijri date mentioned at the end of Abu Hamza's message is Thursday, 21 Safar 1434.",
-      "correct": true,
-      "answer_concept_recall": 1.0,
-      "seconds": 2.0253896539998095
+      "answer": "The Hijri date mentioned at the end of Abu Hamza's message is Thursday, 21th of Safar, 1434.",
+      "correct": false,
+      "answer_concept_recall": 0.0,
+      "seconds": 1.6298611519996484
     },
     "llm_usage": {
       "draft_model": "qwen/qwen3.5-9b",
       "verifier_model": "qwen/qwen3.7-flash",
       "question_tokens": 16,
-      "draft_openrouter_input": 16610,
-      "draft_openrouter_output": 453,
-      "draft_openrouter_cost": 0.00293695,
+      "draft_openrouter_input": 17264,
+      "draft_openrouter_output": 737,
+      "draft_openrouter_cost": 0.00256179,
       "draft_openrouter_cost_provider_reported_calls": 6,
       "draft_openrouter_cost_estimated_calls": 0,
-      "verifier_openrouter_input": 10416,
-      "verifier_openrouter_output": 3457,
-      "verifier_openrouter_cost": 0.00076189,
+      "verifier_openrouter_input": 10626,
+      "verifier_openrouter_output": 5557,
+      "verifier_openrouter_cost": 0.00104119,
       "verifier_openrouter_cost_provider_reported_calls": 2,
       "verifier_openrouter_cost_estimated_calls": 0,
-      "total_llm_cost_usd": 0.0036988399999999997
+      "total_llm_cost_usd": 0.00360298
     }
   },
   {
@@ -1507,20 +3165,20 @@
     },
     "speculative_rag": {
       "status": "ok",
-      "answer": "The commentary (hashiya) on the poem was written by Abu Hamza Ghazi bin Salim Alfalah.",
+      "answer": "The commentary on the poem was written by Abu Hamza Ghazi bin Salem Al-Falah.",
       "draft_answers": [
-        "The commentary (hashiya) on the poem was written by Abu Hamza Ghazi bin Salim Alfalah.",
-        "The provided documents do not contain information about who wrote a commentary (hashiya) on the poem, as they only mention the author of the poem itself, Muhammad bin Eid al-Sha'bani.",
-        "The commentary (hashiya) on the poem was written by the author of the current document, who received a copy of the short commentary from the original commentator after finishing his own explanation.",
-        "The commentary (hashiya) on the poem was written by the author of the explanation (al-sharh al-khassir) who sent a copy of it to the compiler after the compiler finished his own explanation.",
-        "المستند إلى الوثائق المقدمة، لا يمكن تحديد اسم الكاتب المحدد للشرح (hashiya) على القصيدة بشكل قاطع، حيث تذكر الوثائق أسماء مؤلفات مثل 'شرح التحريرات الشعبانية على متن الشاطبية' ضمن قائمة مؤلفات شخص معين، لكنها لا تحدد اسم القصيدة أو الشرح المطلوب بدقة."
+        "The commentary on the poem was written by Abu Hamza Ghazi bin Salem Al-Falah.",
+        "The provided documents do not contain information about who wrote the commentary on the poem.",
+        "The commentary (hashiya) on the poem was written by the author of the poem, who added it to complete the benefit.",
+        "The provided documents do not explicitly state the name of the person who wrote the commentary (hashiya) on the poem, only that the commentary was added to complete the benefit.",
+        "The commentary on the poem was written by the author of the document, who lists 'تحفة الأولاد في توحيد رب العباد الجزء الأول' as one of their works."
       ],
       "verifier_scores": [
         10.0,
         0.0,
-        0.0,
-        0.0,
-        0.0
+        2.0,
+        1.0,
+        3.0
       ],
       "best_draft_index": 0,
       "verifier_decision": "No tie: selected the uniquely highest-scoring draft.",
@@ -1564,31 +3222,31 @@
       "distinct_chunks_used": 12,
       "mean_subset_overlap": 0.12857142857142856,
       "intra_subset_similarity": 0.5150523464462367,
-      "mean_chunk_distance": 0.6377807954947153,
-      "subset_construction_seconds": 0.0006755370013706852,
-      "draft_and_verification_seconds": 11.861760153999057
+      "mean_chunk_distance": 0.6377809169158686,
+      "subset_construction_seconds": 0.0007963889984239358,
+      "draft_and_verification_seconds": 14.200084467000124
     },
     "baseline": {
-      "answer": "The commentary (hashiya) on the poem was written by Abu Hamza Ghazi bin Salim Aflah.",
-      "correct": true,
-      "answer_concept_recall": 1.0,
-      "seconds": 2.322360946000117
+      "answer": "The commentary (hashiya) on the poem was written by Abu Hamza Ghazi bin Salem Al-Falah.",
+      "correct": false,
+      "answer_concept_recall": 0.75,
+      "seconds": 1.4256771879990993
     },
     "llm_usage": {
       "draft_model": "qwen/qwen3.5-9b",
       "verifier_model": "qwen/qwen3.7-flash",
       "question_tokens": 12,
-      "draft_openrouter_input": 15090,
-      "draft_openrouter_output": 507,
-      "draft_openrouter_cost": 0.00198953,
+      "draft_openrouter_input": 15744,
+      "draft_openrouter_output": 665,
+      "draft_openrouter_cost": 0.002254327,
       "draft_openrouter_cost_provider_reported_calls": 6,
       "draft_openrouter_cost_estimated_calls": 0,
-      "verifier_openrouter_input": 4788,
-      "verifier_openrouter_output": 695,
-      "verifier_openrouter_cost": 0.00023399,
+      "verifier_openrouter_input": 4885,
+      "verifier_openrouter_output": 1170,
+      "verifier_openrouter_cost": 0.00029865,
       "verifier_openrouter_cost_provider_reported_calls": 1,
       "verifier_openrouter_cost_estimated_calls": 0,
-      "total_llm_cost_usd": 0.00222352
+      "total_llm_cost_usd": 0.002552977
     }
   }
 ]

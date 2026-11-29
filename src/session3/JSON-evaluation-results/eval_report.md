@@ -1,44 +1,44 @@
 # Evaluation: Speculative RAG vs Plain RAG
 
-Questions completed: **8** of 8 | retrieval k = 20 | clusters = 2 | subsets = 5
+Questions completed: **16** of 16 | retrieval k = 20 | clusters = 2 | subsets = 5
 
 ## 1. Overall results (all questions)
 
 | System | Final acc. | Oracle | Subset hit | Concept recall | Best-subset cov. | Distinct chunks | Subset overlap | Avg sec |
 |---|---|---|---|---|---|---|---|---|
-| Speculative RAG | 62.5% | 62.5% | 100.0% | 80.2% | 100.0% | 12.0 | 0.13 | 28.7 |
-| Plain RAG (baseline) | 50.0% | - | - | 50.0% | - | - | - | 2.4 |
+| Speculative RAG | 81.2% | 87.5% | 100.0% | 85.9% | 100.0% | 12.0 | 0.13 | 39.3 |
+| Plain RAG (baseline) | 56.2% | - | - | 64.1% | - | - | - | 1.9 |
 
-Retrieval MRR: **0.388**
+Retrieval MRR: **0.569**
 
 ## 2. Accuracy by question language
 
 | Language | Speculative RAG | Plain RAG | Concept recall |
 |---|---|---|---|
-| English (4) | 25.0% | 50.0% | 60.4% |
-| Arabic (4) | 100.0% | 50.0% | 100.0% |
+| English (8) | 62.5% | 37.5% | 71.9% |
+| Arabic (8) | 100.0% | 75.0% | 100.0% |
 
 ## 2b. Same-language vs cross-language
 
 | Setting | Speculative RAG | Plain RAG | Concept recall |
 |---|---|---|---|
-| Same language (question = document) (4) | 100.0% | 50.0% | 100.0% |
-| Cross-language (question != document) (4) | 25.0% | 50.0% | 60.4% |
+| Same language (question = document) (8) | 100.0% | 75.0% | 100.0% |
+| Cross-language (question != document) (8) | 62.5% | 37.5% | 71.9% |
 
 ## 2. Retrieval quality (no LLM calls)
 
 | Cutoff | Hit@n | Concept hit@n | Concept recall@n | Precision@n | nDCG@n |
 |---|---|---|---|---|---|
-| top-1 | 12.5% | 12.5% | 12.5% | 12.5% | 12.5% |
-| top-3 | 62.5% | 62.5% | 62.5% | 20.8% | 40.8% |
-| top-5 | 62.5% | 62.5% | 62.5% | 12.5% | 40.8% |
-| top-10 | 100.0% | 100.0% | 100.0% | 10.0% | 53.3% |
-| top-20 | 100.0% | 100.0% | 100.0% | 5.0% | 53.3% |
+| top-1 | 37.5% | 37.5% | 43.8% | 50.0% | 43.8% |
+| top-3 | 68.8% | 68.8% | 75.0% | 41.7% | 56.4% |
+| top-5 | 81.2% | 81.2% | 81.2% | 31.2% | 56.6% |
+| top-10 | 100.0% | 100.0% | 100.0% | 22.5% | 66.5% |
+| top-20 | 100.0% | 100.0% | 100.0% | 13.8% | 69.8% |
 
-- **MRR** (first chunk holding every concept group): **0.388**
-- Mean rank of that chunk, when one exists: 4.12 (8 of 8 questions)
-- Mean rank to full concept coverage, when reached: 4.12 (8 of 8 questions)
-- Questions where some concept is never retrieved: **0** of 8
+- **MRR** (first chunk holding every concept group): **0.569**
+- Mean rank of that chunk, when one exists: 2.94 (16 of 16 questions)
+- Mean rank to full concept coverage, when reached: 2.94 (16 of 16 questions)
+- Questions where some concept is never retrieved: **0** of 16
 
 _Hit@n needs one chunk to hold the whole answer; Concept hit@n and recall@n let the answer be spread over several chunks. Relevance is judged from `required_concepts` (or `ground_truth`), so these are proxies for gold-label metrics. nDCG ranks the retrieved chunks among themselves and cannot see chunks that were not retrieved._
 
@@ -46,14 +46,15 @@ _Hit@n needs one chunk to hold the whole answer; Concept hit@n and recall@n let 
 
 | Level | Hit@20 | Concept hit@20 | Concept recall@20 | MRR |
 |---|---|---|---|---|
-| Medium (6) | 100.0% | 100.0% | 100.0% | 0.472 |
-| Hard (2) | 100.0% | 100.0% | 100.0% | 0.133 |
+| Easy (4) | 100.0% | 100.0% | 100.0% | 0.500 |
+| Medium (10) | 100.0% | 100.0% | 100.0% | 0.683 |
+| Hard (2) | 100.0% | 100.0% | 100.0% | 0.139 |
 
 ## 3. LLM usage and estimated/charged cost
 
-- Drafting model (**qwen/qwen3.5-9b**): 124,434 input tokens, 3,540 output tokens, **$0.0162268200**.
-- Verification model (**qwen/qwen3.7-flash**): 57,295 input tokens, 21,306 output tokens, **$0.0044886300**.
-- **Total LLM cost: $0.0207154500 USD** across 8 questions.
+- Drafting model (**qwen/qwen3.5-9b**): 255,787 input tokens, 11,932 output tokens, **$0.0366135720**.
+- Verification model (**qwen/qwen3.7-flash**): 121,504 input tokens, 60,415 output tokens, **$0.0114990700**.
+- **Total LLM cost: $0.0481126420 USD** across 16 questions.
 - Per-request costs use OpenRouter's reported `usage.cost` when available; otherwise they are estimated from configured per-million-token rates.
 
 
@@ -61,35 +62,44 @@ _Hit@n needs one chunk to hold the whole answer; Concept hit@n and recall@n let 
 
 | Level | Speculative RAG | Plain RAG |
 |---|---|---|
-| Medium (6) | 66.7% | 66.7% |
+| Easy (4) | 100.0% | 75.0% |
+| Medium (10) | 80.0% | 60.0% |
 | Hard (2) | 50.0% | 0.0% |
 
 ## 5. Head-to-head vs Plain RAG (final answer correct)
 
 | Speculative better | Plain RAG better | Same outcome | Exact sign test p |
 |---|---|---|---|
-| 2 | 1 | 5 | 1.000 |
+| 4 | 0 | 12 | 0.125 |
 
 ## 6. Per-question results
 
 | ID | Level | Cluster sizes | Speculative RAG | Plain RAG |
 |---|---|---|---|---|
+| AR01 | easy | 10/10 | ✓ | ✓ |
+| AR02 | easy | 6/14 | ✓ | ✓ |
+| AR03 | medium | 9/11 | ✓ | ✓ |
+| AR04 | medium | 7/13 | ✓ | ✓ |
 | AR05 | hard | 7/13 | ✓ | ✗ |
-| AR06 | medium | 7/13 | ✓ | ✗ |
-| AR07 | medium | 13/7 | ✓ | ✓ |
+| AR06 | medium | 9/11 | ✓ | ✗ |
+| AR07 | medium | 7/13 | ✓ | ✓ |
 | AR08 | medium | 13/7 | ✓ | ✓ |
-| AR05-EN | hard | 6/14 | ✗ | ✗ |
+| AR01-EN | easy | 11/9 | ✓ | ✗ |
+| AR02-EN | easy | 8/12 | ✓ | ✓ |
+| AR03-EN | medium | 12/8 | ✓ | ✓ |
+| AR04-EN | medium | 10/10 | ✓ | ✓ |
+| AR05-EN | hard | 7/13 | ✗ | ✗ |
 | AR06-EN | medium | 9/11 | ✗ | ✗ |
-| AR07-EN | medium | 14/6 | ✓ | ✓ |
-| AR08-EN | medium | 12/8 | ✗ | ✓ |
+| AR07-EN | medium | 6/14 | ✓ | ✗ |
+| AR08-EN | medium | 12/8 | ✗ | ✗ |
 
 ## 7. Subset structure
 
 | Distinct chunks used | Subset overlap (Jaccard) | Intra-subset similarity (lower = less repeated) | Mean chunk distance (lower = closer to question) |
 |---|---|---|---|
-| 12.0 | 0.13 | 0.519 | 0.569 |
+| 12.0 | 0.13 | 0.529 | 0.599 |
 
 ## 8. Reading the results
 
-- **Speculative RAG**: final accuracy 62.5%, concept recall 80.2%.
-Speculative RAG scored higher on final accuracy (62.5% vs 50.0%).
+- **Speculative RAG**: final accuracy 81.2%, concept recall 85.9%.
+Speculative RAG scored higher on final accuracy (81.2% vs 56.2%).
