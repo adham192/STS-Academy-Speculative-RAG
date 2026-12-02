@@ -1,54 +1,105 @@
-# Rebalance comparison: Speculative RAG with vs without `rebalance_clusters()`
+# Evaluation: Speculative RAG vs Plain RAG
 
-Questions completed: **1** of 1 | retrieval k = 8 | clusters = 2 | min cluster size = 4 | subsets = 5
+Questions completed: **16** of 16 | retrieval k = 20 | clusters = 2 | subsets = 5
 
-## 1. How often does rebalancing matter?
+## 1. Overall results (all questions)
 
-- Questions where rebalancing changed the K-Means labels: **1 / 1**
-- Questions where it changed the subsets given to the drafts: **1 / 1**
-- On the remaining questions both variants get identical evidence, so they cannot differ.
+| System | Final acc. | Oracle | Subset hit | Concept recall | Best-subset cov. | Distinct chunks | Subset overlap | Avg sec |
+|---|---|---|---|---|---|---|---|---|
+| Speculative RAG | 81.2% | 87.5% | 100.0% | 85.9% | 100.0% | 12.0 | 0.13 | 39.3 |
+| Plain RAG (baseline) | 56.2% | - | - | 64.1% | - | - | - | 1.9 |
 
-| ID | Level | Raw sizes | Rebalanced sizes | Subsets changed |
+Retrieval MRR: **0.569**
+
+## 2. Accuracy by question language
+
+| Language | Speculative RAG | Plain RAG | Concept recall |
+|---|---|---|---|
+| English (8) | 62.5% | 37.5% | 71.9% |
+| Arabic (8) | 100.0% | 75.0% | 100.0% |
+
+## 2b. Same-language vs cross-language
+
+| Setting | Speculative RAG | Plain RAG | Concept recall |
+|---|---|---|---|
+| Same language (question = document) (8) | 100.0% | 75.0% | 100.0% |
+| Cross-language (question != document) (8) | 62.5% | 37.5% | 71.9% |
+
+## 2. Retrieval quality (no LLM calls)
+
+| Cutoff | Hit@n | Concept hit@n | Concept recall@n | Precision@n | nDCG@n |
+|---|---|---|---|---|---|
+| top-1 | 37.5% | 37.5% | 43.8% | 50.0% | 43.8% |
+| top-3 | 68.8% | 68.8% | 75.0% | 41.7% | 56.4% |
+| top-5 | 81.2% | 81.2% | 81.2% | 31.2% | 56.6% |
+| top-10 | 100.0% | 100.0% | 100.0% | 22.5% | 66.5% |
+| top-20 | 100.0% | 100.0% | 100.0% | 13.8% | 69.8% |
+
+- **MRR** (first chunk holding every concept group): **0.569**
+- Mean rank of that chunk, when one exists: 2.94 (16 of 16 questions)
+- Mean rank to full concept coverage, when reached: 2.94 (16 of 16 questions)
+- Questions where some concept is never retrieved: **0** of 16
+
+_Hit@n needs one chunk to hold the whole answer; Concept hit@n and recall@n let the answer be spread over several chunks. Relevance is judged from `required_concepts` (or `ground_truth`), so these are proxies for gold-label metrics. nDCG ranks the retrieved chunks among themselves and cannot see chunks that were not retrieved._
+
+**By difficulty (top-20):**
+
+| Level | Hit@20 | Concept hit@20 | Concept recall@20 | MRR |
 |---|---|---|---|---|
-| H03 | hard | 3/5 | 4/4 | yes |
+| Easy (4) | 100.0% | 100.0% | 100.0% | 0.500 |
+| Medium (10) | 100.0% | 100.0% | 100.0% | 0.683 |
+| Hard (2) | 100.0% | 100.0% | 100.0% | 0.139 |
 
-## 2. Overall results (all questions)
+## 3. LLM usage and estimated/charged cost
 
-| System | Final acc. | Oracle | Subset hit | Concept recall | Best-subset cov. | Distinct chunks | Subset overlap | Avg sec |
-|---|---|---|---|---|---|---|---|---|
-| Without rebalance | 0.0% | 100.0% | 100.0% | 0.0% | 100.0% | 8.0 | 0.36 | 149.6 |
-| With rebalance | 0.0% | 0.0% | 100.0% | 0.0% | 100.0% | 8.0 | 0.36 | 155.0 |
-| Plain RAG (reference) | 0.0% | - | - | 0.0% | - | - | - | 67.2 |
+- Drafting model (**qwen/qwen3.5-9b**): 255,787 input tokens, 11,932 output tokens, **$0.0366135720**.
+- Verification model (**qwen/qwen3.7-flash**): 121,504 input tokens, 60,415 output tokens, **$0.0114990700**.
+- **Total LLM cost: $0.0481126420 USD** across 16 questions.
+- Per-request costs use OpenRouter's reported `usage.cost` when available; otherwise they are estimated from configured per-million-token rates.
 
-Retrieval MRR (identical for both variants): **0.250**
 
-## 3. Accuracy by difficulty
+## 4. Accuracy by difficulty
 
-| Level | Without rebalance | With rebalance | Plain RAG |
+| Level | Speculative RAG | Plain RAG |
+|---|---|---|
+| Easy (4) | 100.0% | 75.0% |
+| Medium (10) | 80.0% | 60.0% |
+| Hard (2) | 50.0% | 0.0% |
+
+## 5. Head-to-head vs Plain RAG (final answer correct)
+
+| Speculative better | Plain RAG better | Same outcome | Exact sign test p |
 |---|---|---|---|
-| Hard (1) | 0.0% | 0.0% | 0.0% |
+| 4 | 0 | 12 | 0.125 |
 
-## 4. Head-to-head (final answer correct)
+## 6. Per-question results
 
-| Rebalance better | Without better | Same outcome | Exact sign test p |
+| ID | Level | Cluster sizes | Speculative RAG | Plain RAG |
+|---|---|---|---|---|
+| AR01 | easy | 10/10 | ✓ | ✓ |
+| AR02 | easy | 6/14 | ✓ | ✓ |
+| AR03 | medium | 9/11 | ✓ | ✓ |
+| AR04 | medium | 7/13 | ✓ | ✓ |
+| AR05 | hard | 7/13 | ✓ | ✗ |
+| AR06 | medium | 9/11 | ✓ | ✗ |
+| AR07 | medium | 7/13 | ✓ | ✓ |
+| AR08 | medium | 13/7 | ✓ | ✓ |
+| AR01-EN | easy | 11/9 | ✓ | ✗ |
+| AR02-EN | easy | 8/12 | ✓ | ✓ |
+| AR03-EN | medium | 12/8 | ✓ | ✓ |
+| AR04-EN | medium | 10/10 | ✓ | ✓ |
+| AR05-EN | hard | 7/13 | ✗ | ✗ |
+| AR06-EN | medium | 9/11 | ✗ | ✗ |
+| AR07-EN | medium | 6/14 | ✓ | ✗ |
+| AR08-EN | medium | 12/8 | ✗ | ✗ |
+
+## 7. Subset structure
+
+| Distinct chunks used | Subset overlap (Jaccard) | Intra-subset similarity (lower = less repeated) | Mean chunk distance (lower = closer to question) |
 |---|---|---|---|
-| 0 | 0 | 1 | 1.000 |
+| 12.0 | 0.13 | 0.529 | 0.599 |
 
-### Only the 1 question(s) where the subsets differed
+## 8. Reading the results
 
-| System | Final acc. | Oracle | Subset hit | Concept recall | Best-subset cov. | Distinct chunks | Subset overlap | Avg sec |
-|---|---|---|---|---|---|---|---|---|
-| Without rebalance | 0.0% | 100.0% | 100.0% | 0.0% | 100.0% | 8.0 | 0.36 | 149.6 |
-| With rebalance | 0.0% | 0.0% | 100.0% | 0.0% | 100.0% | 8.0 | 0.36 | 155.0 |
-
-## 5. Per-question results
-
-| ID | Level | Raw sizes | Rebal. sizes | Subsets differ | Without | With | Plain RAG |
-|---|---|---|---|---|---|---|---|
-| H03 | hard | 3/5 | 4/4 | yes | ✗ | ✗ | ✗ |
-
-## 6. Reading the results
-
-Final accuracy is tied (0.0%); compare concept recall, oracle accuracy and subset diversity above for secondary differences.
-
-Caveats: the question set is small, so one question moves accuracy by several percentage points and the sign test rarely reaches significance. Scores use phrase matching, so check the saved answers for correct paraphrases. A difference only appears on questions where K-Means produced a cluster with fewer than 4 chunks.
+- **Speculative RAG**: final accuracy 81.2%, concept recall 85.9%.
+Speculative RAG scored higher on final accuracy (81.2% vs 56.2%).

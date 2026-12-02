@@ -52,6 +52,12 @@ except ImportError:  # shared module not on the path (e.g. inside Docker): log t
 setup_logging(SESSION_DIR)
 logger = logging.getLogger("app")
 
+
+def _log_text(text, limit=2000):
+    """Cut long text so each question/answer stays one reasonable log line."""
+    text = str(text)
+    return text if len(text) <= limit else f"{text[:limit]}... [+{len(text) - limit} chars]"
+
 import api_client  # noqa: E402  (HTTP client for the backend API)
 
 HISTORY_PATH = SESSION_DIR / "JSON-chat-history" / "chat_history.json"
@@ -292,7 +298,7 @@ def settings_dialog():
     )
     n_subsets = st.slider(
         "Number of drafts compared", 2, 5, int(s["n_subsets"]),
-        help="How many draft answers the local model writes before the OpenRouter model picks the best one.",
+        help="How many chain-overlapping evidence subsets are drafted and compared by the verifier.",
     )
     show_sources = st.toggle("Show sources under answers", value=bool(s["show_sources"]))
 
@@ -317,27 +323,29 @@ def settings_dialog():
 # Sidebar
 # --------------------------------------------------------------------------- #
 def ingest_uploads(files):
-    """Send uploaded PDFs to the backend, which saves and indexes them."""
+    """Send uploaded documents to the backend."""
     for uploaded in files:
         name = Path(uploaded.name).name
-        logger.info("Uploading PDF %s to the backend", name)
+        logger.info("Uploading document %s to the backend", name)
         try:
-            with st.spinner(f"Indexing {name}… (large PDFs can take a few minutes)"):
+            with st.spinner(f"Indexing {name}…"):
                 result = api_client.upload_document(name, uploaded.getvalue())
         except api_client.ApiError as exc:
             logger.error("Failed to index %s: %s", name, exc)
             st.error(f"Failed to index {name}: {exc}")
             continue
+
         status, chunks = result["status"], result["chunks"]
         logger.info("%s indexed: status=%s, chunks=%s", name, status, chunks)
+
         if status == "added":
             st.success(f"{name}: {chunks} chunks indexed.")
         elif status == "unchanged":
             st.info(f"{name} was already indexed.")
         else:
-            st.warning(f"No readable text found in {name} (scanned PDF?).")
-    ss.uploader_key += 1  # resets the uploader widget
+            st.warning(f"No readable text found in {name}.")
 
+    ss.uploader_key += 1  # Resets the uploader widget.
 
 def render_chat_list(limit=None):
     """Clickable list of saved chats, newest first."""
@@ -387,7 +395,7 @@ with st.sidebar:
     # ---- documents ----
     st.markdown('<div class="side-heading">Your Documents</div>', unsafe_allow_html=True)
     uploads = st.file_uploader(
-        "Upload PDFs", type=["pdf"], accept_multiple_files=True,
+        "Upload documents", type=["pdf", "parquet", "pq", "csv", "json", "jpg", "jpeg", "png"], accept_multiple_files=True,
         key=f"uploader_{ss.uploader_key}", label_visibility="collapsed",
     )
     if uploads and st.button("Add to knowledge base", icon=":material/upload_file:",
@@ -425,7 +433,7 @@ with st.sidebar:
                  "distract the answer.",
         )
     else:
-        st.caption("No documents yet. Upload a PDF to get started.")
+        st.caption("No documents yet. Upload a supported document to get started.")
 
     # ---- chats ----
     if ss.show_history:
@@ -457,7 +465,7 @@ messages = ss.chats.get(ss.chat_id, {}).get("messages", [])
 welcome_area = st.empty()
 if not messages:
     with welcome_area.container():
-        st.markdown('''<div class="welcome"><div class="bot"><svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Assistant robot"><g stroke="#9aafff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M40 8v8M22 16l4 5M58 16l-4 5"/><rect x="18" y="26" width="44" height="36" rx="15"/><path d="M13 39v10M67 39v10"/></g><circle cx="31" cy="43" r="3" fill="#9aafff"/><circle cx="49" cy="43" r="3" fill="#9aafff"/><path d="M32 53c4 3 12 3 16 0" stroke="#9aafff" stroke-width="3" stroke-linecap="round"/></svg></div><h1>AI Assistant</h1><p>This is your AI Assistant that can help you summarize documents and search for specific small details in your document.<br>What do you have in mind?</p><p class="hint">Upload a PDF from the sidebar, then ask away.</p></div>''', unsafe_allow_html=True)
+        st.markdown('''<div class="welcome"><div class="bot"><svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Assistant robot"><g stroke="#9aafff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M40 8v8M22 16l4 5M58 16l-4 5"/><rect x="18" y="26" width="44" height="36" rx="15"/><path d="M13 39v10M67 39v10"/></g><circle cx="31" cy="43" r="3" fill="#9aafff"/><circle cx="49" cy="43" r="3" fill="#9aafff"/><path d="M32 53c4 3 12 3 16 0" stroke="#9aafff" stroke-width="3" stroke-linecap="round"/></svg></div><h1>AI Assistant</h1><p>This is your AI Assistant that can help you summarize documents and search for specific small details in your document.<br>What do you have in mind?</p><p class="hint">Upload a document from the sidebar, then ask away.</p></div>''', unsafe_allow_html=True)
 
 for message_index, message in enumerate(messages):
     render_chat_message(
@@ -467,7 +475,7 @@ for message_index, message in enumerate(messages):
 
 question = st.chat_input("Type your message here...")
 if question and question.strip():
-    logger.info("Question received in chat %s (%d chars)", ss.chat_id, len(question))
+    logger.info("Question received in chat %s (%d chars) | question=%r", ss.chat_id, len(question), _log_text(question))
     chat = ss.chats.setdefault(
         ss.chat_id,
         {"title": question.strip()[:60], "created": now_iso(), "updated": now_iso(), "messages": []},
@@ -505,7 +513,10 @@ if question and question.strip():
                     st.caption("Sources · " + " · ".join(map(str, sources)))
         messages.append({"role": "assistant", "content": answer, "sources": sources, "origin": origin})
         answered = True
-        logger.info("Answer ready from %s (%d chars, %d sources)", origin, len(answer), len(sources or []))
+        logger.info(
+            "Answer ready from %s (%d chars, %d sources) | answer=%r",
+            origin, len(answer), len(sources or []), _log_text(answer),
+        )
     except api_client.ApiError as exc:
         logger.error("The backend could not answer: %s", exc)
         st.error(f"The RAG system could not answer: {exc}")

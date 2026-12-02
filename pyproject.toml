@@ -13,10 +13,13 @@ dependencies = [
     "numpy>=2.5.4",
     "ollama>=0.6.3",
     "pandas>=3.0.6",
+    "pyarrow>=26.0.0",
     "pymupdf>=2.0",
     "python-dotenv>=1.2.4",
     "requests>=2.34.2",
     "scikit-learn>=1.9.1",
+    "pillow",
+    "pytesseract",
 ]
 
 [dependency-groups]
@@ -26,6 +29,8 @@ backend = [
     "google-genai>=2.31.0",
     "numpy>=2.5.4",
     "ollama>=0.6.3",
+    "pandas>=3.0.6",
+    "pyarrow>=26.0.0",
     "pymupdf>=2.0",
     "python-dotenv>=1.2.4",
     "requests>=2.34.2",
@@ -36,6 +41,11 @@ backend = [
     "sqlalchemy>=2.0",
     "psycopg[binary]>=3.2",
     "redis>=5",
+    "langchain-openai>=1.8.5",
+    "langchain-core>=1.8.4",
+    "langchain-chroma>=1.0.0",
+    "pillow",
+    "pytesseract",
 ]
 # Docker frontend image: UI only
 frontend = [

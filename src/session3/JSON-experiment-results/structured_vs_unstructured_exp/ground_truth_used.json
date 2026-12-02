@@ -1,0 +1,1845 @@
+[
+  {
+    "id": "IMDB01",
+    "question": "What year was The Shawshank Redemption released?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "year",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "1994",
+    "required_concepts": [
+      [
+        "1994"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "The Shawshank Redemption"
+      ],
+      [
+        "1994"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB02",
+    "question": "Who directed The Dark Knight?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "director",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "Christopher Nolan",
+    "required_concepts": [
+      [
+        "Christopher Nolan",
+        "Nolan"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "The Dark Knight"
+      ],
+      [
+        "Christopher Nolan"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB03",
+    "question": "When did Fight Club come out?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "year",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "1999",
+    "required_concepts": [
+      [
+        "1999"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Fight Club"
+      ],
+      [
+        "1999"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB04",
+    "question": "In which year was the film Gladiator released?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "year",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "2000",
+    "required_concepts": [
+      [
+        "2000"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Gladiator"
+      ],
+      [
+        "2000"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB05",
+    "question": "What is the release year of Raiders of the Lost Ark?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "year",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "1981",
+    "required_concepts": [
+      [
+        "1981"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Raiders of the Lost Ark"
+      ],
+      [
+        "1981"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB06",
+    "question": "Who is the director of Children of Men?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "director",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "Alfonso Cuarón",
+    "required_concepts": [
+      [
+        "Alfonso Cuarón",
+        "Cuarón",
+        "Alfonso Cuaron",
+        "Cuaron"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Children of Men"
+      ],
+      [
+        "Alfonso Cuarón"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB07",
+    "question": "Who directed the film The Prestige?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "director",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "Christopher Nolan",
+    "required_concepts": [
+      [
+        "Christopher Nolan",
+        "Nolan"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "The Prestige"
+      ],
+      [
+        "Christopher Nolan"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB08",
+    "question": "Which director made The Sixth Sense?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "director",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "M. Night Shyamalan",
+    "required_concepts": [
+      [
+        "M. Night Shyamalan",
+        "Shyamalan"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "The Sixth Sense"
+      ],
+      [
+        "M. Night Shyamalan"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB09",
+    "question": "Who is listed as the first star of Taxi Driver?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "star",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "Robert De Niro",
+    "required_concepts": [
+      [
+        "Robert De Niro",
+        "De Niro"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Taxi Driver"
+      ],
+      [
+        "Robert De Niro"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB10",
+    "question": "Which actor is the first-billed star of Knives Out?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "star",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "Daniel Craig",
+    "required_concepts": [
+      [
+        "Daniel Craig",
+        "Craig"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Knives Out"
+      ],
+      [
+        "Daniel Craig"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB11",
+    "question": "Who is the first star listed for Home Alone?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "star",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "Macaulay Culkin",
+    "required_concepts": [
+      [
+        "Macaulay Culkin",
+        "Culkin"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Home Alone"
+      ],
+      [
+        "Macaulay Culkin"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB12",
+    "question": "What is the IMDb rating of Pulp Fiction?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "rating",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "8.9",
+    "required_concepts": [
+      [
+        "8.9"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Pulp Fiction"
+      ],
+      [
+        "8.9"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB13",
+    "question": "How is The Departed rated on IMDb?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "rating",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "8.5",
+    "required_concepts": [
+      [
+        "8.5"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "The Departed"
+      ],
+      [
+        "8.5"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB14",
+    "question": "What IMDb rating does Good Will Hunting have?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "rating",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "8.3",
+    "required_concepts": [
+      [
+        "8.3"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Good Will Hunting"
+      ],
+      [
+        "8.3"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB15",
+    "question": "How long is The Hateful Eight?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "runtime",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "168 minutes",
+    "required_concepts": [
+      [
+        "168 minutes",
+        "168 min",
+        "168",
+        "2 hours 48 minutes",
+        "2 hours and 48 minutes",
+        "2h 48m",
+        "2h48m",
+        "2 hr 48 min"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "The Hateful Eight"
+      ],
+      [
+        "168 min"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB16",
+    "question": "What is the runtime of Toy Story 3?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "runtime",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "103 minutes",
+    "required_concepts": [
+      [
+        "103 minutes",
+        "103 min",
+        "103",
+        "1 hour 43 minutes",
+        "1 hour and 43 minutes",
+        "1h 43m",
+        "1h43m",
+        "1 hr 43 min"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Toy Story 3"
+      ],
+      [
+        "103 min"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB17",
+    "question": "How many minutes long is Lost in Translation?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "runtime",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "102 minutes",
+    "required_concepts": [
+      [
+        "102 minutes",
+        "102 min",
+        "102",
+        "1 hour 42 minutes",
+        "1 hour and 42 minutes",
+        "1h 42m",
+        "1h42m",
+        "1 hr 42 min"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Lost in Translation"
+      ],
+      [
+        "102 min"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB18",
+    "question": "Which genres is Reservoir Dogs classified under?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "genre",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "Crime, Drama, Thriller",
+    "required_concepts": [
+      [
+        "Crime"
+      ],
+      [
+        "Drama"
+      ],
+      [
+        "Thriller"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Reservoir Dogs"
+      ],
+      [
+        "Crime, Drama, Thriller"
+      ]
+    ],
+    "level": "medium"
+  },
+  {
+    "id": "IMDB19",
+    "question": "What are the genres of Ex Machina?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "genre",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "Drama, Sci-Fi, Thriller",
+    "required_concepts": [
+      [
+        "Drama"
+      ],
+      [
+        "Sci-Fi",
+        "Science Fiction",
+        "SciFi"
+      ],
+      [
+        "Thriller"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Ex Machina"
+      ],
+      [
+        "Drama, Sci-Fi, Thriller"
+      ]
+    ],
+    "level": "medium"
+  },
+  {
+    "id": "IMDB20",
+    "question": "How much money did Rogue One gross?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "gross",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "532,177,324",
+    "required_concepts": [
+      [
+        "532,177,324",
+        "532177324",
+        "$532,177,324",
+        "532.2 million",
+        "532.18 million"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Rogue One"
+      ],
+      [
+        "532,177,324"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB21",
+    "question": "What was the gross of The Help?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "gross",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "169,708,112",
+    "required_concepts": [
+      [
+        "169,708,112",
+        "169708112",
+        "$169,708,112",
+        "169.7 million",
+        "169.71 million"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "The Help"
+      ],
+      [
+        "169,708,112"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB22",
+    "question": "How many votes does The Imitation Game have on IMDb?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "votes",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "685201",
+    "required_concepts": [
+      [
+        "685,201",
+        "685201"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "The Imitation Game"
+      ],
+      [
+        "685,201"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB23",
+    "question": "What is the Metascore of Edge of Tomorrow?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "metascore",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "71",
+    "required_concepts": [
+      [
+        "71"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Edge of Tomorrow"
+      ],
+      [
+        "71"
+      ]
+    ],
+    "level": "easy"
+  },
+  {
+    "id": "IMDB24",
+    "question": "Which film follows a FedEx executive who is stranded on a deserted island after a plane crash?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "semantic_title",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "Cast Away",
+    "required_concepts": [
+      [
+        "Cast Away"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Cast Away"
+      ],
+      [
+        "A FedEx executive undergoes a physical and emotional"
+      ]
+    ],
+    "level": "medium"
+  },
+  {
+    "id": "IMDB25",
+    "question": "Which movie is about two rival stage magicians trying to outdo each other with the ultimate illusion?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "semantic_title",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "The Prestige",
+    "required_concepts": [
+      [
+        "The Prestige",
+        "Prestige"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "The Prestige"
+      ],
+      [
+        "After a tragic accident, two stage magicians engage"
+      ]
+    ],
+    "level": "medium"
+  },
+  {
+    "id": "IMDB26",
+    "question": "Which film is set in 2027, where women have become infertile and a former activist escorts a pregnant woman to a sanctuary at sea?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "semantic_title",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "Children of Men",
+    "required_concepts": [
+      [
+        "Children of Men"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Children of Men"
+      ],
+      [
+        "In 2027, in a chaotic world in which"
+      ]
+    ],
+    "level": "medium"
+  },
+  {
+    "id": "IMDB27",
+    "question": "Which film is about a washed-up superhero actor trying to revive his career with a Broadway production?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "semantic_title",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "Birdman or (The Unexpected Virtue of Ignorance)",
+    "required_concepts": [
+      [
+        "Birdman or (The Unexpected Virtue of Ignorance)",
+        "Birdman"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Birdman or (The Unexpected Virtue of Ignorance)"
+      ],
+      [
+        "A washed-up superhero actor attempts to revive his"
+      ]
+    ],
+    "level": "medium"
+  },
+  {
+    "id": "IMDB28",
+    "question": "Who directed Fight Club and in which year was it released?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "multi_dir_year",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "David Fincher; 1999",
+    "required_concepts": [
+      [
+        "David Fincher",
+        "Fincher"
+      ],
+      [
+        "1999"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Fight Club"
+      ],
+      [
+        "David Fincher"
+      ],
+      [
+        "1999"
+      ]
+    ],
+    "level": "medium"
+  },
+  {
+    "id": "IMDB29",
+    "question": "Who is the first-billed star of Gladiator and how long is the film?",
+    "source": "imdb_top_1000.csv",
+    "data_type": "structured",
+    "category": "multi_star_runtime",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "ground_truth": "Russell Crowe; 155 minutes",
+    "required_concepts": [
+      [
+        "Russell Crowe",
+        "Crowe"
+      ],
+      [
+        "155 minutes",
+        "155 min",
+        "155",
+        "2 hours 35 minutes",
+        "2 hours and 35 minutes",
+        "2h 35m",
+        "2h35m",
+        "2 hr 35 min"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Gladiator"
+      ],
+      [
+        "Russell Crowe"
+      ],
+      [
+        "155 min"
+      ]
+    ],
+    "level": "medium"
+  },
+  {
+    "id": "XEN01",
+    "question": "How many career sacks did Jared Allen have?",
+    "ground_truth": "136",
+    "required_concepts": [
+      [
+        "136",
+        "one hundred thirty-six",
+        "one hundred and thirty-six"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "The Panthers line also featured veteran defensive end Jared Allen, a 5-time pro bowler who was the NFL's active career sack leader with 136, along with defensive end Kony Ealy, who had 5 sacks in just 9 starts."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "56beb4343aeaaa14008c925c",
+    "data_type": "unstructured",
+    "category": "count"
+  },
+  {
+    "id": "XAR01",
+    "question": "كم استحواذًا سجل جاريد ألان في مسيرته؟",
+    "ground_truth": "136",
+    "required_concepts": [
+      [
+        "136",
+        "مائة وستة وثلاثون",
+        "مئة وستة وثلاثين",
+        "مائة وست وثلاثون"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "وقد ضم خط Panthers أيضاً المدافع الأخير المخضرم جاريد ألان، وهو لاعب كرة قدم اختير 5 مرات في قائمة برو بول وكان متصدر اللاعبين النشطين لدوري كرة القدم الأميركي في الاستحواذ مع 136  استحواذاً، إلى جانب المدافع الأخير كوني إيلي، الذي حصل على 5 استحواذات في 9 بدايات فقط."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "56beb4343aeaaa14008c925c",
+    "data_type": "unstructured",
+    "category": "count"
+  },
+  {
+    "id": "XEN02",
+    "question": "How many tackles did Luke Kuechly register?",
+    "ground_truth": "118",
+    "required_concepts": [
+      [
+        "118",
+        "one hundred eighteen",
+        "one hundred and eighteen"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Davis compiled 5½ sacks, four forced fumbles, and four interceptions, while Kuechly led the team in tackles (118) forced two fumbles, and intercepted four passes of his own."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "56beb4343aeaaa14008c925d",
+    "data_type": "unstructured",
+    "category": "count"
+  },
+  {
+    "id": "XAR02",
+    "question": "كم عرقلة سجل لوك كوتشلي؟",
+    "ground_truth": "118",
+    "required_concepts": [
+      [
+        "118",
+        "مائة وثمانية عشر",
+        "مئة وثمانية عشر",
+        "مائة وثماني عشرة"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "قام ديفيز بتحصيل 5 استحواذ، وأربعة مرات أجبر الخصم على ارتكاب أخطاء، وأربعة اعتراضات، في حين قاد كوتشلي الفريق في العرقلات (118) وأجبر الخصم على ارتكاب خطأين، واعترض أربع تمريرات بنفسه."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "56beb4343aeaaa14008c925d",
+    "data_type": "unstructured",
+    "category": "count"
+  },
+  {
+    "id": "XEN03",
+    "question": "When did the German army reoccupy Rhineland?",
+    "ground_truth": "1936",
+    "required_concepts": [
+      [
+        "1936"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "The allies left the Rhineland, in 1930 and the German army re-occupied it in 1936, which was enormously popular in Germany."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "57300a9a04bcaa1900d77067",
+    "data_type": "unstructured",
+    "category": "year"
+  },
+  {
+    "id": "XAR03",
+    "question": "متى احتل الجيش الألماني راينلاند؟",
+    "ground_truth": "1936",
+    "required_concepts": [
+      [
+        "1936",
+        "عام 1936",
+        "سنة 1936"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "غادر الحلفاء راينلاند، في عام 1930 وأعاد الجيش الألماني احتلالها في 1936، والتي كانت تحظى بشعبية كبيرة في ألمانيا."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "57300a9a04bcaa1900d77067",
+    "data_type": "unstructured",
+    "category": "year"
+  },
+  {
+    "id": "XEN04",
+    "question": "When has Toyota said it will close its Victoria plant?",
+    "ground_truth": "2017",
+    "required_concepts": [
+      [
+        "2017"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Historically, Victoria has been the base for the manufacturing plants of the major car brands Ford, Toyota and Holden; however, closure announcements by all three companies in the 21st century will mean that Australia will no longer be a base for the global car industry, with Toyota's statement in February 2014 outlining a closure year of 2017."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "570d3468b3d812140066d544",
+    "data_type": "unstructured",
+    "category": "year"
+  },
+  {
+    "id": "XAR04",
+    "question": "متى قالت شركة تويوتا بأنها ستغلق مصنعها بدولة فيكتوريا؟",
+    "ground_truth": "سنة 2017",
+    "required_concepts": [
+      [
+        "سنة 2017",
+        "عام 2017",
+        "2017"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "لكن إعلانات إغلاق الثلاث شركات في القرن الحادي والعشرين يعني أن أستراليا لن تعود قاعدة عالمية لإنتاج لصناعة السيارات، نظراً لبلاغ صادر عن شركة تويوتا في فيفري 2014 عن مخطط للإغلاق في سنة 2017 ."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "570d3468b3d812140066d544",
+    "data_type": "unstructured",
+    "category": "year"
+  },
+  {
+    "id": "XEN05",
+    "question": "Of Warsaw's inhabitants in 1901, what percentage was Catholic?",
+    "ground_truth": "56.2%",
+    "required_concepts": [
+      [
+        "56.2%",
+        "56.2 percent",
+        "56.2 per cent"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "According to the 1901 census, out of 711,988 inhabitants 56.2% were Catholics, 35.7% Jews, 5% Greek orthodox Christians and 2.8% Protestants."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "57338007d058e614000b5bdc",
+    "data_type": "unstructured",
+    "category": "percent"
+  },
+  {
+    "id": "XAR05",
+    "question": "من بين سكان وارسو في عام 1901، كم كانت النسبة المئوية للكاثوليك؟",
+    "ground_truth": "56,2٪",
+    "required_concepts": [
+      [
+        "56,2٪",
+        "56.2٪",
+        "56.2%",
+        "56.2 بالمئة",
+        "56.2 في المئة"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "وفقًا لإحصاء 1901، كان من بين 711.988 من السكان 56,2٪ من الكاثوليك و 35,7٪ من اليهود و 5٪ من المسيحيين الأرثوذكس اليونانيين و 2,8٪ من البروتستانت."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "57338007d058e614000b5bdc",
+    "data_type": "unstructured",
+    "category": "percent"
+  },
+  {
+    "id": "XEN06",
+    "question": "How many Huguenots fled France by the 1700s?",
+    "ground_truth": "500,000",
+    "required_concepts": [
+      [
+        "500,000",
+        "500000",
+        "500 thousand",
+        "half a million",
+        "half million",
+        "0.5 million"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "While nearly three-quarters eventually were killed  or submitted, roughly 500,000 Huguenots had fled France by the early 18th century[citation needed]."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "57107d73b654c5140001f920",
+    "data_type": "unstructured",
+    "category": "count"
+  },
+  {
+    "id": "XAR06",
+    "question": "كم عدد الهوغونوتيون الذين فروا من فرنسا بحلول العقد 1700؟",
+    "ground_truth": "500000",
+    "required_concepts": [
+      [
+        "500000",
+        "500,000",
+        "500 ألف",
+        "نصف مليون"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "بينما قُتل نحو ثلاثة أرباعهم أو استسلموا في النهاية، إلا أن حوالي 500000 من الهوغونوتيين لاذوا بالفرار من فرنسا بحلول أوائل القرن الثامن عشر [بحاجة لمصدر]."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "57107d73b654c5140001f920",
+    "data_type": "unstructured",
+    "category": "count"
+  },
+  {
+    "id": "XEN07",
+    "question": "How many same-sex married couples or partnerships were there?",
+    "ground_truth": "1,388",
+    "required_concepts": [
+      [
+        "1,388",
+        "1388",
+        "one thousand three hundred eighty-eight",
+        "one thousand three hundred and eighty-eight"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "There were 12,843 (8.1%) unmarried opposite-sex partnerships, and 1,388 (0.9%) same-sex married couples or partnerships."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "5725f8f5ec44d21400f3d7b3",
+    "data_type": "unstructured",
+    "category": "count"
+  },
+  {
+    "id": "XAR07",
+    "question": "كم عدد المثليين المتزوجين أو المشتركين معاً؟",
+    "ground_truth": "1388",
+    "required_concepts": [
+      [
+        "1388",
+        "1,388"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "كان هناك 12843 (8.1%) من الشراكات دون زواج بين الذكر والأنثى، و1388 (0.9%) من الشراكات بين المثليين جنسيا سواء كانوا متزوجين أم غير متزوجين."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "5725f8f5ec44d21400f3d7b3",
+    "data_type": "unstructured",
+    "category": "count"
+  },
+  {
+    "id": "XEN08",
+    "question": "As of January 2016 how many digits does the largest known prime consist of?",
+    "ground_truth": "22,338,618",
+    "required_concepts": [
+      [
+        "22,338,618",
+        "22338618",
+        "22.3 million",
+        "22.34 million"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "As of January 2016[update], the largest known prime number has 22,338,618 decimal digits."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "57296f293f37b319004783a7",
+    "data_type": "unstructured",
+    "category": "count"
+  },
+  {
+    "id": "XAR08",
+    "question": "اعتباراً من يناير 2016 ، كم عدد الأرقام التي يتكون منها العدد الأولي المعروف؟",
+    "ground_truth": "22،338،618",
+    "required_concepts": [
+      [
+        "22،338،618",
+        "22,338,618",
+        "22338618",
+        "22.3 مليون",
+        "22.34 مليون"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "اعتباراً من ناير 2016 [التحديث]، يحتوي أكبر عدد أولي معروف على 22،338،618 عشري."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "57296f293f37b319004783a7",
+    "data_type": "unstructured",
+    "category": "count"
+  },
+  {
+    "id": "XEN09",
+    "question": "When did England formally declare war on France?",
+    "ground_truth": "May 18, 1756",
+    "required_concepts": [
+      [
+        "May 18, 1756",
+        "18 May 1756",
+        "May 18th, 1756",
+        "18th May 1756",
+        "1756-05-18"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "During that time in Europe, on May 18, 1756, England formally declared war on France, which expanded the war into Europe, which was later to be known as the Seven Years' War."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "5733fb7bd058e614000b6701",
+    "data_type": "unstructured",
+    "category": "date"
+  },
+  {
+    "id": "XAR09",
+    "question": "متى أعلنت إنجلترا الحرب رسمياً غلى فرنسا؟",
+    "ground_truth": "18 مايو، 1756",
+    "required_concepts": [
+      [
+        "18 مايو، 1756",
+        "18 مايو 1756",
+        "18 أيار 1756",
+        "مايو 18، 1756"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "وخلال ذلك الوقت في أوروبا، في 18 مايو، 1756، أعلنت إنجلترا رسمياً الحرب على فرنسا،  مما وسع نطاق الحرب إلى أوروبا، والتي عرفت لاحقاً باسم حرب السنوات السبع."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "5733fb7bd058e614000b6701",
+    "data_type": "unstructured",
+    "category": "date"
+  },
+  {
+    "id": "XEN10",
+    "question": "How many passengers a year does the rail network in Newcastle carry?",
+    "ground_truth": "over 37 million",
+    "required_concepts": [
+      [
+        "over 37 million",
+        "more than 37 million",
+        "37 million",
+        "37,000,000"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "The network is operated by DB Regio on behalf of Nexus and carries over 37 million passengers a year, extending as far as Newcastle Airport, Tynemouth, South Shields and South Hylton in Sunderland."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "57268a8fdd62a815002e88d2",
+    "data_type": "unstructured",
+    "category": "count"
+  },
+  {
+    "id": "XAR10",
+    "question": "كم عدد الركاب الذين تحملهم شبكة السكك الحديدية في نيوكاسل سنوياً؟",
+    "ground_truth": "أكثر من 37 مليون",
+    "required_concepts": [
+      [
+        "أكثر من 37 مليون",
+        "37 مليون",
+        "37,000,000",
+        "أكثر من 37 مليون راكب"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "تُدار الشبكة بواسطة شركة دي بي ريجيو بالنيابة عن نيكسوس وتحمل أكثر من 37 مليون راكب في السنة، وتمتد إلى مطار نيوكاسل وتينيموث وساوث شيلدز وساوث هيلتون في ساندرلاند."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "57268a8fdd62a815002e88d2",
+    "data_type": "unstructured",
+    "category": "count"
+  },
+  {
+    "id": "XEN11",
+    "question": "Who was the first quarterback to take two teams to more than one Super Bowl?",
+    "ground_truth": "Peyton Manning",
+    "required_concepts": [
+      [
+        "Peyton Manning",
+        "Manning"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Peyton Manning became the first quarterback ever to lead two different teams to multiple Super Bowls."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "56d9a0eadc89441400fdb63e",
+    "data_type": "unstructured",
+    "category": "name"
+  },
+  {
+    "id": "XAR11",
+    "question": "من كان أول ظهير رباعي يقود فريقين إلى أكثر من سوبر بول واحدة؟",
+    "ground_truth": "بايتون مانينغ",
+    "required_concepts": [
+      [
+        "بايتون مانينغ",
+        "بيتون مانينج",
+        "بايتون مانينج",
+        "بيتون مانينغ",
+        "مانينغ",
+        "مانينج"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "أصبح بايتون مانينغ أول ظهير رباعي على الإطلاق يقود فريقين مختلفين لألقاب سوبر بول متعددة."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "56d9a0eadc89441400fdb63e",
+    "data_type": "unstructured",
+    "category": "name"
+  },
+  {
+    "id": "XEN12",
+    "question": "Who challenges the notion of the Kuznets curve hypothesis?",
+    "ground_truth": "Thomas Piketty",
+    "required_concepts": [
+      [
+        "Thomas Piketty",
+        "Piketty"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Economist Thomas Piketty challenges this notion, claiming that from 1914 to 1945 wars and \"violent economic and political shocks\" reduced inequality."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "572a13841d0469140077973d",
+    "data_type": "unstructured",
+    "category": "name"
+  },
+  {
+    "id": "XAR12",
+    "question": "من الذي يتحدى فكرة فرضية منحنى كوزنتس؟",
+    "ground_truth": "توماس بيكيتي",
+    "required_concepts": [
+      [
+        "توماس بيكيتي",
+        "توماس بيكتي",
+        "بيكيتي",
+        "بيكتي"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "يتحدى الاقتصادي توماس بيكيتي هذه الفكرة مدعيًا أنه في الفترة بين عامي 1914 و 1945 قللت الحروب و \"الأزمات الاقتصادية والسياسية العنيفة\" من عدم المساواة."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "572a13841d0469140077973d",
+    "data_type": "unstructured",
+    "category": "name"
+  },
+  {
+    "id": "XEN13",
+    "question": "Who wrote the poem The Mark of Anarchy?",
+    "ground_truth": "Percy Shelley",
+    "required_concepts": [
+      [
+        "Percy Shelley",
+        "Percy Bysshe Shelley",
+        "Shelley"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Following the Peterloo massacre of 1819, poet Percy Shelley wrote the political poem The Mask of Anarchy later that year, that begins with the images of what he thought to be the unjust forms of authority of his time—and then imagines the stirrings of a new form of social action."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "5728d63c4b864d1900164f18",
+    "data_type": "unstructured",
+    "category": "name"
+  },
+  {
+    "id": "XAR13",
+    "question": "‏من هو كاتب قصيدة قناع الفوضى؟",
+    "ground_truth": "بيرسي شيلي",
+    "required_concepts": [
+      [
+        "بيرسي شيلي",
+        "بيرسي بيش شيلي",
+        "بيرسي شلي",
+        "شيلي"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "‏في أعقاب مذبحة بيترلو في عام 1819، كتب الشاعر بيرسي شيلي القصيدة السياسية \"قناع الفوضى\" في وقت لاحق من ذلك العام، والتي تبدأ مع صور ما يعتقد أنه أشكال غير عادلة للسلطة من زمانه، ثم يتخيل التحركات نحو شكل جديد من أشكال العمل الاجتماعي."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "5728d63c4b864d1900164f18",
+    "data_type": "unstructured",
+    "category": "name"
+  },
+  {
+    "id": "XEN14",
+    "question": "Who was the first American to win the Nobel Memorial Prize in Economic Sciences?",
+    "ground_truth": "Paul Samuelson",
+    "required_concepts": [
+      [
+        "Paul Samuelson",
+        "Paul A. Samuelson",
+        "Samuelson"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Simon, responsible for the modern interpretation of the concept of organizational decision-making, Paul Samuelson, the first American to win the Nobel Memorial Prize in Economic Sciences, and Eugene Fama, known for his work on portfolio theory, asset pricing and stock market behaviour, are all graduates."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "572870b2ff5b5019007da224",
+    "data_type": "unstructured",
+    "category": "name"
+  },
+  {
+    "id": "XAR14",
+    "question": "من كان أول أمريكي يفوز بجائزة نوبل التذكارية في العلوم الاقتصادية؟",
+    "ground_truth": "بول سامويلسون",
+    "required_concepts": [
+      [
+        "بول سامويلسون",
+        "بول ساميولسون",
+        "بول سامويلسن",
+        "سامويلسون",
+        "ساميولسون"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "في الاقتصاد، الفائزون بجائزة نوبل التذكارية في العلوم الاقتصادية ميلتون فريدمان، مستشار رئيسي للرئيس الأمريكي الجمهوري رونالد ريغان ورئيسة الوزراء البريطانية المحافظة مارغريت تاتشر وجورج ستيجلر، الحائز على جائزة نوبل والمؤيد لنظرية الالتقاط التنظيمي وغاري بيكر، أحد المُساهِمِين المهمين في فرع الاقتصاد الأسري للاقتصاد وهربرت أ.سيمون، المسؤول عن التفسير الحديث لمفهوم صنع القرار التنظيمي وبول سامويلسون، أول أمريكي يفوز بجائزة نوبل التذكارية في العلوم الاقتصادية ويوجين فاما، والمعروف عن عمله في نظرية المحفظة، تسعير الأصول وسلوك سوق الأسهم، وجميعهم من الخريجين."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "572870b2ff5b5019007da224",
+    "data_type": "unstructured",
+    "category": "name"
+  },
+  {
+    "id": "XEN15",
+    "question": "What is the name of the bridge that joins parts of the campus of the Charles River?",
+    "ground_truth": "John W. Weeks Bridge",
+    "required_concepts": [
+      [
+        "John W. Weeks Bridge",
+        "John W. Weeks Memorial Bridge",
+        "John Weeks Bridge",
+        "Weeks Bridge"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "The John W. Weeks Bridge is a pedestrian bridge over the Charles River connecting both campuses."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "5727cc15ff5b5019007d9577",
+    "data_type": "unstructured",
+    "category": "name"
+  },
+  {
+    "id": "XAR15",
+    "question": "ما هو اسم الجسر الذي يصل جزأي الحرم الجامعي فوق نهر تشارلز؟",
+    "ground_truth": "جون دبليو ويكس بريدج",
+    "required_concepts": [
+      [
+        "جون دبليو ويكس بريدج",
+        "جسر جون دبليو ويكس",
+        "جون دبليو ويكس",
+        "جسر ويكس",
+        "ويكس بريدج"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "جسر جون دبليو ويكس بريدج هو جسر للمشاة فوق نهر تشارلز يربط كلا الحرمين الجامعيين."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "5727cc15ff5b5019007d9577",
+    "data_type": "unstructured",
+    "category": "name"
+  },
+  {
+    "id": "XEN16",
+    "question": "Who designed ABC's 1998 new graphic design?",
+    "ground_truth": "Pittard Sullivan",
+    "required_concepts": [
+      [
+        "Pittard Sullivan",
+        "Sullivan"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "In 1998, the network began using a minimalist graphical identity, designed by Pittard Sullivan, featuring a small black-and-white \"ABC Circle\" logo on a yellow background (promotions during this time also featured a sequence of still photos of the stars of its programs during the timeslot card as well as the schedule sequence that began each night's prime time lineup)."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "medium",
+    "question_language": "en",
+    "doc_language": "en",
+    "cross_language": false,
+    "qa_id": "572735a15951b619008f86bf",
+    "data_type": "unstructured",
+    "category": "name"
+  },
+  {
+    "id": "XAR16",
+    "question": "من صمم تصميم أيه بي سي الجديد لعام 1998؟",
+    "ground_truth": "بيتارد ساليفان",
+    "required_concepts": [
+      [
+        "بيتارد ساليفان",
+        "بيتارد سوليفان",
+        "بيتارد سالفان",
+        "بيتارد سوليفن"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "في عام 1998 بدأت الشبكة باستخدام نهج الحد الأدنى في هويتها المصورة التي صممها بيتارد ساليفان، إذ تعرض شعاراً صغيراً مكوناً من \"دائرة أيه بي سي\" باللونين الأسود والأبيض على خلفية صفراء (عرضت الحملات الترويجية خلال هذا الوقت كذلك سلسلةً من الصور الثابتة لنجوم برامجها خلال البطاقة الإعلانية بالإضافة إلى مقطع الجدول الزمني الذي استهل تشكيلة برامج أوقات الذروة لكل ليلة)."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "medium",
+    "question_language": "ar",
+    "doc_language": "ar",
+    "cross_language": false,
+    "qa_id": "572735a15951b619008f86bf",
+    "data_type": "unstructured",
+    "category": "name"
+  },
+  {
+    "id": "XXA01",
+    "question": "متى احتل الجيش الألماني راينلاند؟",
+    "ground_truth": "1936",
+    "required_concepts": [
+      [
+        "1936",
+        "عام 1936",
+        "سنة 1936"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "The allies left the Rhineland, in 1930 and the German army re-occupied it in 1936, which was enormously popular in Germany."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "hard",
+    "qa_id": "57300a9a04bcaa1900d77067",
+    "data_type": "unstructured",
+    "category": "cross_language",
+    "question_language": "ar",
+    "doc_language": "en",
+    "cross_language": true
+  },
+  {
+    "id": "XXA02",
+    "question": "كم عدد المثليين المتزوجين أو المشتركين معاً؟",
+    "ground_truth": "1388",
+    "required_concepts": [
+      [
+        "1388",
+        "1,388",
+        "one thousand three hundred eighty-eight",
+        "one thousand three hundred and eighty-eight"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "There were 12,843 (8.1%) unmarried opposite-sex partnerships, and 1,388 (0.9%) same-sex married couples or partnerships."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "hard",
+    "qa_id": "5725f8f5ec44d21400f3d7b3",
+    "data_type": "unstructured",
+    "category": "cross_language",
+    "question_language": "ar",
+    "doc_language": "en",
+    "cross_language": true
+  },
+  {
+    "id": "XXA03",
+    "question": "اعتباراً من يناير 2016 ، كم عدد الأرقام التي يتكون منها العدد الأولي المعروف؟",
+    "ground_truth": "22،338،618",
+    "required_concepts": [
+      [
+        "22،338،618",
+        "22,338,618",
+        "22338618",
+        "22.3 مليون",
+        "22.34 مليون",
+        "22.3 million",
+        "22.34 million"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "As of January 2016[update], the largest known prime number has 22,338,618 decimal digits."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "hard",
+    "qa_id": "57296f293f37b319004783a7",
+    "data_type": "unstructured",
+    "category": "cross_language",
+    "question_language": "ar",
+    "doc_language": "en",
+    "cross_language": true
+  },
+  {
+    "id": "XXA04",
+    "question": "من كان أول ظهير رباعي يقود فريقين إلى أكثر من سوبر بول واحدة؟",
+    "ground_truth": "بايتون مانينغ",
+    "required_concepts": [
+      [
+        "بايتون مانينغ",
+        "بيتون مانينج",
+        "بايتون مانينج",
+        "بيتون مانينغ",
+        "مانينغ",
+        "مانينج",
+        "Peyton Manning",
+        "Manning"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "Peyton Manning became the first quarterback ever to lead two different teams to multiple Super Bowls."
+      ]
+    ],
+    "source": "xquad.en.json",
+    "level": "hard",
+    "qa_id": "56d9a0eadc89441400fdb63e",
+    "data_type": "unstructured",
+    "category": "cross_language",
+    "question_language": "ar",
+    "doc_language": "en",
+    "cross_language": true
+  },
+  {
+    "id": "XXE01",
+    "question": "When has Toyota said it will close its Victoria plant?",
+    "ground_truth": "2017",
+    "required_concepts": [
+      [
+        "2017",
+        "سنة 2017",
+        "عام 2017"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "لكن إعلانات إغلاق الثلاث شركات في القرن الحادي والعشرين يعني أن أستراليا لن تعود قاعدة عالمية لإنتاج لصناعة السيارات، نظراً لبلاغ صادر عن شركة تويوتا في فيفري 2014 عن مخطط للإغلاق في سنة 2017 ."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "hard",
+    "qa_id": "570d3468b3d812140066d544",
+    "data_type": "unstructured",
+    "category": "cross_language",
+    "question_language": "en",
+    "doc_language": "ar",
+    "cross_language": true
+  },
+  {
+    "id": "XXE02",
+    "question": "How many Huguenots fled France by the 1700s?",
+    "ground_truth": "500,000",
+    "required_concepts": [
+      [
+        "500,000",
+        "500000",
+        "500 thousand",
+        "half a million",
+        "half million",
+        "0.5 million",
+        "500 ألف",
+        "نصف مليون"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "بينما قُتل نحو ثلاثة أرباعهم أو استسلموا في النهاية، إلا أن حوالي 500000 من الهوغونوتيين لاذوا بالفرار من فرنسا بحلول أوائل القرن الثامن عشر [بحاجة لمصدر]."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "hard",
+    "qa_id": "57107d73b654c5140001f920",
+    "data_type": "unstructured",
+    "category": "cross_language",
+    "question_language": "en",
+    "doc_language": "ar",
+    "cross_language": true
+  },
+  {
+    "id": "XXE03",
+    "question": "How many passengers a year does the rail network in Newcastle carry?",
+    "ground_truth": "over 37 million",
+    "required_concepts": [
+      [
+        "over 37 million",
+        "more than 37 million",
+        "37 million",
+        "37,000,000",
+        "أكثر من 37 مليون",
+        "37 مليون",
+        "أكثر من 37 مليون راكب"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "تُدار الشبكة بواسطة شركة دي بي ريجيو بالنيابة عن نيكسوس وتحمل أكثر من 37 مليون راكب في السنة، وتمتد إلى مطار نيوكاسل وتينيموث وساوث شيلدز وساوث هيلتون في ساندرلاند."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "hard",
+    "qa_id": "57268a8fdd62a815002e88d2",
+    "data_type": "unstructured",
+    "category": "cross_language",
+    "question_language": "en",
+    "doc_language": "ar",
+    "cross_language": true
+  },
+  {
+    "id": "XXE04",
+    "question": "Who challenges the notion of the Kuznets curve hypothesis?",
+    "ground_truth": "Thomas Piketty",
+    "required_concepts": [
+      [
+        "Thomas Piketty",
+        "Piketty",
+        "توماس بيكيتي",
+        "توماس بيكتي",
+        "بيكيتي",
+        "بيكتي"
+      ]
+    ],
+    "evidence_concepts": [
+      [
+        "يتحدى الاقتصادي توماس بيكيتي هذه الفكرة مدعيًا أنه في الفترة بين عامي 1914 و 1945 قللت الحروب و \"الأزمات الاقتصادية والسياسية العنيفة\" من عدم المساواة."
+      ]
+    ],
+    "source": "xquad.ar.json",
+    "level": "hard",
+    "qa_id": "572a13841d0469140077973d",
+    "data_type": "unstructured",
+    "category": "cross_language",
+    "question_language": "en",
+    "doc_language": "ar",
+    "cross_language": true
+  }
+]

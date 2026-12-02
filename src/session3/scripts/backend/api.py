@@ -5,6 +5,7 @@ Run:  uvicorn api:app --app-dir scripts/backend --host 0.0.0.0 --port 8000
 
 import logging
 import sys
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal, Optional
@@ -18,6 +19,14 @@ for path in (HERE, RAG_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
+SRC_DIR = HERE.parents[2]
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from logging_config import setup_logging
+
+setup_logging(HERE.parents[1])
+
 import cache  # noqa: E402
 import database  # noqa: E402
 from qa_service import QAService  # noqa: E402
@@ -27,18 +36,26 @@ logger = logging.getLogger("backend.api")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Importing the engine validates the provider settings in .env (it raises if any are
-    # missing, exactly as before) and sets up the Ollama / OpenRouter clients.
+    # Importing the engine validates the provider settings in .env and configures
+    # the OpenRouter drafting, verification, and embedding clients.
     import Speculative_RAG as rag
 
     database.init_db()                  # logs and carries on if PostgreSQL is not up yet
-    try:
-        rag.build_index()               # fast no-op when nothing changed
-    except Exception:
-        logger.exception("build_index() failed; the API still starts")
     app.state.rag = rag
     app.state.qa = QAService(rag)
-    logger.info("Backend ready")
+
+    def index_in_background():
+        # Indexing a large corpus can take a long time; running it here (not in the startup
+        # hook) lets the API answer /health right away. It resumes after interruptions.
+        try:
+            rag.build_index()           # fast no-op when nothing changed
+        except Exception as error:
+            rag._set_index_status(state="error", error=str(error))
+            logger.exception("build_index() failed; the API keeps running")
+
+    rag._set_index_status(state="indexing")
+    threading.Thread(target=index_in_background, name="index-builder", daemon=True).start()
+    logger.info("Backend ready (indexing continues in the background)")
     yield
 
 
@@ -73,13 +90,27 @@ class AskResponse(BaseModel):
 @app.get("/health")
 def health():
     """Liveness plus dependency status. Redis/PostgreSQL being down does not fail the probe."""
-    return {"status": "ok", "postgres": database.ping(), "redis": cache.ping()}
+    index = app.state.rag.get_index_status() if getattr(app.state, "rag", None) else None
+    return {"status": "ok", "postgres": database.ping(), "redis": cache.ping(), "index": index}
+
+
+@app.get("/index/status")
+def index_status():
+    """Progress of the background indexing: state, current document, done/total chunks."""
+    return app.state.rag.get_index_status()
 
 
 @app.post("/ask", response_model=AskResponse)
 def ask(request: AskRequest):
     if not request.question.strip():
         raise HTTPException(status_code=422, detail="Question must not be empty.")
+    status = app.state.rag.get_index_status()
+    if status["state"] == "indexing":
+        raise HTTPException(
+            status_code=503,
+            detail=(f"The documents are still being indexed ({status['document'] or '...'}: "
+                    f"{status['done']}/{status['total']} chunks). Please try again shortly."),
+        )
     history = [m.model_dump() for m in request.history] if request.history else None
     try:
         result = app.state.qa.ask(
@@ -100,15 +131,20 @@ def list_documents():
 
 @app.post("/documents")
 def upload_document(file: UploadFile = File(...)):
-    """Save an uploaded PDF and index it (same steps the Streamlit sidebar did before)."""
+    """Save an uploaded supported document and index it."""
     name = Path(file.filename or "").name
-    if not name.lower().endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="Only PDF files are supported.")
+    if not name.lower().endswith(
+        (".pdf", ".parquet", ".pq", ".csv", ".json", ".jpg", ".jpeg", ".png")
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Supported files: PDF, Parquet, CSV, and XQuAD JSON, JPG, JPEG, and PNG.",
+        )
     rag = app.state.rag
     target = rag.DOCS_DIR / name
     target.write_bytes(file.file.read())
     try:
-        status, chunks = rag.ingest_pdf(target, name)
+        status, chunks = rag.ingest_document(target, name)
     except Exception as error:
         logger.exception("Failed to index %s", name)
         raise HTTPException(status_code=502, detail=f"Failed to index {name}: {error}") from error
